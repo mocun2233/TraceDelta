@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TraceDelta · 编程助手用量复盘</title>
+<style>*{box-sizing:border-box}
+:root{--a:#8895ae;--b:#10846e;--ink:#172b2b;--muted:#617171;--rule:#e0e7e5;--light:#edf7f3;--rise:#a94a20;--warn:#fff1df;--radius:17px}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:var(--ink);background:#f5f7f6;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:transparent;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;transition:background .16s,color .16s}
+button:hover{color:var(--b)}button:disabled{opacity:.45;cursor:not-allowed}button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #42ae9b;outline-offset:2px}
+select,input{border-radius:9px;background:white;border:1px solid #dce3e1;padding:8px 10px;font-weight:500;max-width:100%;min-height:37px;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;line-height:1.3;letter-spacing:-.04em}h2{font-size:17px;letter-spacing:-.02em}h3{font-size:14px}
+[hidden]{display:none!important}.wrap{width:min(1220px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--rule)}
+.head,.row,.titleline,.brand,.privacy,.nav,.switch,label,.panelhead,footer{display:flex;align-items:center;gap:10px}
+.head{height:70px;gap:25px}.brand{font-size:21px;font-weight:720;letter-spacing:-.8px}.brand svg{width:35px;height:35px}
+.nav{height:100%;gap:24px;margin-left:20px}.nav button{height:100%;color:var(--muted);position:relative;font-weight:520}
+.nav .active{color:#106653;font-weight:650}.nav .active:after{content:"";height:3px;background:var(--b);position:absolute;bottom:0;left:0;right:0;border-radius:3px}
+.spacer{flex:1}i{display:inline-flex;flex:none}i svg{height:17px;width:17px}
+.privacy,.link{font-size:13px;font-weight:500;color:var(--muted)}.privacy{gap:6px;color:#387061;border-left:1px solid var(--rule);padding-left:24px}
+.titleline{margin:29px 0 21px;justify-content:space-between;flex-wrap:wrap;gap:15px}
+.muted,.note,small,#quality,footer,label{color:var(--muted);font-size:13px}
+#status{margin-top:5px}.tag,.pill{padding:4px 10px;display:inline-block;border-radius:8px;font-size:12px;font-weight:550;background:var(--warn);color:#935514}
+.tag.real,.down{color:#106b57;background:var(--light)}.neutral{background:#edf1f1;color:#596863}
+.btn{font-size:13px;line-height:20px;font-weight:600;border:1px solid #d2dcd9;background:white;padding:10px 15px;border-radius:10px;box-shadow:0 1px 2px #14333207}
+.btn:hover{border-color:#97bfb3;background:#fafdfc}.primary{background:#116e5b;border-color:#116e5b;color:white}
+.primary:hover{color:white;background:#085949;border-color:#085949}.actions .link{margin-right:7px}
+.panel,.kpi,#quality{background:white;border:1px solid var(--rule);border-radius:var(--radius);box-shadow:0 2px 3px #1b342f03;min-width:0}
+.panel{padding:21px 23px}.panelhead{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:14px;margin-bottom:17px}
+.switch{padding:4px;background:#f0f3f2;border-radius:10px;gap:0}.switch button{padding:6px 15px;font-size:13px;font-weight:600;color:var(--muted);border-radius:8px}
+.switch .active{color:#106350;background:white;box-shadow:0 1px 4px #0a302218}
+label{gap:7px}label select{min-width:105px;color:#183c36}#versions,#times{gap:16px;flex-wrap:wrap}#versions>i{color:#80918b}
+.dot{border-radius:50%;display:inline-block;width:9px;height:9px;flex:none}.a{background:var(--a)}.b{background:var(--b)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:17px}
+.kpi{padding:18px 20px}.kl{font-size:13px;color:#475a57;font-weight:530;display:flex;align-items:center;gap:6px}.kl i{color:#548579}
+.val{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px 0}.big{font-size:clamp(23px,2.1vw,32px);font-weight:650;line-height:1.22;letter-spacing:-.04em}
+.pill{white-space:nowrap;padding:3px 7px;border-radius:6px;font-size:12px}.rise{color:var(--rise);background:#fff0e6}
+.kpi small{font-size:12px}.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(330px,1fr);gap:17px;margin-bottom:17px}
+.legend{font-size:12px;color:#647475;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend .spacer{text-align:right;justify-content:flex-end}
+.chart{height:206px;position:relative;margin:14px 0 10px;padding:4px 0 23px 44px}
+.lines,.columns{position:absolute;inset:4px 0 23px 44px;display:flex}
+.lines{flex-direction:column;justify-content:space-between}.guide{position:relative;width:100%;height:0;border-top:1px dashed #e1e9e6}
+.guide span{position:absolute;right:calc(100% + 9px);top:-10px;color:var(--muted);font-size:11px}
+.columns{gap:0}.col{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative;min-width:0;border-radius:5px}
+.col:hover,.col:focus{background:#cde5dc44}.bars{width:63%;max-width:48px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars em{width:100%;display:block}.bars em:first-child{border-radius:5px 5px 0 0}
+.tick{position:absolute;top:calc(100% + 6px);font-size:11px;color:var(--muted);white-space:nowrap}
+.tip{display:none;position:absolute;background:#192e2b;color:white;font-size:12px;top:6px;left:50%;padding:10px 12px;z-index:3;white-space:nowrap;border-radius:10px;line-height:1.7;box-shadow:0 4px 14px #11262214;pointer-events:none}
+.col.late .tip{left:auto;right:50%}.col:hover .tip,.col:focus .tip{display:block}
+.note{font-size:12px;line-height:1.7}.detail{color:#176c5d;font-size:12px;font-weight:600}
+.difference{font-size:26px;letter-spacing:-.03em;font-weight:670}
+.effects{margin:14px 0 18px}.effect{margin-top:12px;font-size:13px}.effect>.row{justify-content:space-between}
+.track{height:7px;background:#eff3f2;margin-top:6px;border-radius:4px;overflow:hidden}.track b{display:block;background:#1e947a;height:100%;border-radius:4px}.track .negative{background:#ae7358}
+.insight{padding:12px 14px;background:#edf7f3;color:#225f52;border-radius:10px;font-size:13px;line-height:1.7}
+.insight.warn,#message{color:#824515;background:#fff3e6}
+#message{padding:12px;border-radius:10px;margin-bottom:14px}#message:empty{display:none}
+.tbl{overflow:auto;margin:0 -8px;max-height:430px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th,td{padding:12px 10px;border-bottom:1px solid #ebf0ee;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);background:#f6f8f7;font-weight:500;position:sticky;top:0}
+th:first-child{border-radius:9px 0 0 9px}th:last-child{border-radius:0 9px 9px 0}tr:last-child td{border-bottom:none}
+td small{display:block;font-size:11px;max-width:290px;overflow:hidden;text-overflow:ellipsis}.tableblock{margin-bottom:17px}.tableblock>.note{margin-top:12px}
+#quality{padding:14px 20px;border-radius:12px}summary{cursor:pointer}#qualityText{padding:10px 0 0}
+footer{justify-content:space-between;padding:23px 0 36px;font-size:12px}
+dialog{border:0;border-radius:20px;width:min(545px,92vw);max-height:88vh;color:var(--ink);box-shadow:0 22px 80px #0c262a30;padding:24px}
+dialog::backdrop{background:#132e3263;backdrop-filter:blur(3px)}
+dialog h2{font-size:20px}.close{font-size:24px;background:#f0f4f2;border-radius:50%;width:31px;height:31px}
+dialog p{margin:12px 0;color:#465c56;line-height:1.8}dialog h3{margin-top:17px}dialog code{word-break:break-all;background:#f1f5f4;color:#386257;padding:2px 4px;border-radius:4px;font-size:13px}
+dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 0;font:12px/1.6 ui-monospace,monospace;padding:15px;border-radius:10px;background:#f3f6f5;max-height:42vh;overflow:auto}
+.drop,.empty{text-align:center;padding:32px 18px;margin:18px 0 12px;border:1.5px dashed #abc6be;border-radius:14px;background:#f7fbf9}
+.drop .row{justify-content:center}.drop.over{border-color:var(--b);background:#e2f9ed}.empty h2{margin-bottom:10px}.empty p{margin:0 auto 14px;color:var(--muted);max-width:530px;line-height:1.8}
+.empty .row{justify-content:center;flex-wrap:wrap}progress{accent-color:var(--b);width:100%}
+@media(max-width:1080px){.grid{grid-template-columns:minmax(0,1.47fr) minmax(310px,1fr)}.kpi{padding:16px 13px}.kpis{gap:10px}.panel{padding:17px}.val{gap:5px}.head{gap:15px}.nav{margin-left:10px}}
+@media(max-width:870px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy{display:none}.kpi{padding:16px}.head{height:60px}.titleline{margin-top:20px}#controls{gap:10px}.chart{height:184px}.panelhead{margin-bottom:10px}}
+@media(max-width:590px){.wrap{width:92%}.head{gap:10px}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}.nav{margin-left:auto;gap:14px;font-size:13px}.head .spacer{display:none}.head .link{font-size:0;gap:0}.nav .active:after{height:2px}.kpi{padding:13px 11px}.big{font-size:22px}.val{flex-wrap:wrap}.kpi small{font-size:11px}.kl{font-size:12px}.pill{font-size:11px}.btn{padding:9px 11px}.switch button{padding:6px 10px}.titleline{margin-bottom:15px}h1{font-size:24px}.panel{padding:15px}#controls{padding:12px}#versions{gap:7px}#versions>i{display:none}#versions label{gap:5px;font-size:12px}label select{min-width:0;padding:7px 4px}.legend .spacer{display:none}.panelhead h2{font-size:16px}.chart{height:169px}.bars{width:71%}.tick{font-size:10px}.grid,.kpis,.tableblock{margin-bottom:12px}.grid{gap:12px}footer{align-items:flex-start;flex-direction:column}.actions{gap:7px}.actions .link{margin-right:0}dialog{padding:18px}.tip{font-size:11px;padding:7px}.titleline .muted{font-size:12px}.tick{left:0;transform:translateX(-25%)}.late .tick{left:auto;right:0;transform:translateX(20%)}}
+@media print {header,.actions,#controls,button,select,#quality{display:none!important}body{background:white}.wrap{width:100%}.tbl{max-height:none;overflow:visible}.panel{break-inside:avoid}}
+.group{display:block;text-align:left;white-space:normal;word-break:break-all;color:#106653;font-weight:600}.group small{font-weight:400;white-space:nowrap}.group:hover bdi{text-decoration:underline}.path{overflow-wrap:anywhere}.kpi .big{max-width:100%;overflow-wrap:anywhere}.tbl td:first-child{min-width:128px}.difference{overflow-wrap:anywhere}
+@media(max-width:590px){.kpi .val{align-items:flex-start;flex-direction:column}.kpi .val .pill{min-height:22px}.kpi .val{min-height:54px}.kpi .big{font-size:21px}.tip{max-width:140px;white-space:normal}.col{max-width:100%}.col:first-child .tick{transform:none}}
+
+#includeLabel{display:flex;font-size:12px}#includeAudit{min-height:0;accent-color:var(--b)}.head .brand:after{content:"1.1";font-size:10px;letter-spacing:0;align-self:flex-start;background:#edf5f2;padding:1px 5px;border-radius:4px;color:var(--b)}@media(max-width:590px){.head .brand:after{display:none}.titleline{gap:10px}.actions .btn{padding:8px;font-size:12px}.actions{row-gap:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#103c37"/><path d="M7 27 18 8l6 10M14 27h16l-4-6" fill="none" stroke="#adf6d1" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 21 4-6 4 6Z" fill="white"/></svg>TraceDelta</div>
+  <div class="nav"><button id="personal" class="active">用量复盘</button><button id="team">团队汇总</button></div>
+  <div class="spacer"></div>
+  <button id="help" class="link"><i data-icon="help"></i>使用说明</button>
+  <span class="privacy"><i data-icon="lock"></i>仅在本机处理</span>
+</div></header>
+<main class="wrap">
+  <div class="titleline">
+    <div><div class="row"><h1 id="title">用量复盘</h1><span id="tag" class="tag">示例数据</span></div><div id="status" class="muted"></div></div>
+    <div class="row actions">
+      <button id="clear" class="link" hidden>清空</button><button id="example" class="btn" hidden>查看示例</button>
+      <button id="monthly" class="btn" hidden><i data-icon="avg"></i>30 天图报</button><button id="report" class="btn"><i data-icon="export"></i>导出报告</button>
+      <button id="import" class="btn primary"><i data-icon="upload"></i><span id="importLabel">导入日志</span></button>
+    </div>
+  </div>
+  <div id="message" role="alert" hidden></div>
+  <section id="controls" class="panel">
+    <div id="providers" class="switch"></div><label id="includeLabel" hidden><input type="checkbox" id="includeAudit">含自动审核</label>
+    <select id="mode" aria-label="对比方式"><option value="version">按版本</option><option value="time">按时间</option></select>
+    <div id="versions" class="row"><label><b class="dot a"></b>基准 A<select id="va" aria-label="基准版本 A"></select></label><i data-icon="arrow"></i><label><b class="dot b"></b>对照 B<select id="vb" aria-label="对照版本 B"></select></label></div>
+    <div id="times" class="row" hidden><label>分界 UTC<input id="pivot" type="datetime-local"></label><label>前后各<select id="hours"></select></label></div>
+  </section>
+  <div id="content"></div>
+  <details id="quality"><summary id="qualityLabel">解析详情</summary><div id="qualityText"></div></details>
+  <footer><span>TraceDelta &nbsp; / &nbsp; 1.1</span><span>本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。</span></footer>
+</main>
+<input id="files" hidden type="file" multiple accept=".jsonl,.ndjson,.zst,.zstd,.gz,.gzip">
+<input id="folder" hidden type="file" multiple webkitdirectory>
+<input id="summaries" hidden type="file" multiple accept=".json">
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="close" id="close" aria-label="关闭">×</button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<noscript>请允许本地 JavaScript 运行，以解析你选择的日志。</noscript>
+<script>globalThis.TDReportPage=data=>TDTemplate("\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'\">\n\u003ctitle>TraceDelta · Codex 30 天复盘\u003c/title>\n\u003cstyle>/*THEME*/\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader>\u003cdiv class=\"wrap top\">\u003cdiv class=\"brand\">\u003csvg viewBox=\"0 0 38 38\" aria-hidden=\"true\">\u003crect width=\"38\" height=\"38\" rx=\"11\" fill=\"#98f2ca\"/>\u003cpath d=\"M7 27 18 8l6 10M14 27h16l-4-6\" fill=\"none\" stroke=\"#113931\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"m15 21 4-6 4 6Z\" fill=\"#113931\"/>\u003c/svg>TraceDelta\u003c/div>\u003cspan class=\"label\">LOCAL REPORT &nbsp; / &nbsp; 1.1\u003c/span>\u003cbutton id=\"print\">打印报告 ↗\u003c/button>\u003c/div>\u003c/header>\n\u003cmain class=\"wrap\">\n\u003cdiv class=\"intro\">\u003cdiv>\u003cdiv class=\"flex\">\u003ch1>Codex 用量复盘\u003c/h1>\u003cb id=\"badge\">\u003c/b>\u003c/div>\u003cp id=\"period\">\u003c/p>\u003c/div>\n\u003cdiv class=\"right\">\u003cstrong id=\"count\">\u003c/strong>\u003cbr>按北京时间统计 · 自动审核单列\u003c/div>\u003c/div>\n\u003csection class=\"summary\" id=\"summary\">\u003c/section>\n\u003csection class=\"panel trend\">\n \u003cdiv class=\"head\">\u003cdiv>\u003ch2>每日用量\u003c/h2>\u003cp>选择柱形查看当天明细，点击指标切换统计口径。\u003c/p>\u003c/div>\u003cnav id=\"metrics\" aria-label=\"趋势指标\">\u003c/nav>\u003c/div>\n \u003cdiv class=\"chartrow\">\u003cdiv class=\"left\">\u003cdiv class=\"legend\">\u003cspan>主会话\u003c/span>\u003cspan>工作子代理\u003c/span>\u003clabel>\u003cinput type=\"checkbox\" id=\"reviews\">叠加自动审核\u003c/label>\u003c/div>\u003cdiv id=\"chart\">\u003c/div>\u003c/div>\n \u003caside id=\"focus\" aria-live=\"polite\">\u003c/aside>\u003c/div>\n\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\u003ch2>工作分布\u003c/h2>\u003cp>工作量只计主会话与工作子代理，按本地调用记录统计。\u003c/p>\u003cdiv id=\"roles\">\u003c/div>\u003c/section>\n\u003csection class=\"panel\">\u003ch2>优先检查\u003c/h2>\u003cdiv id=\"ideas\">\u003c/div>\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>高调用任务\u003c/h2>\u003cp id=\"coverage\">\u003c/p>\u003c/div>\u003cspan class=\"small\">按根任务合并 · 最多 10 条\u003c/span>\u003c/div>\u003cdiv id=\"tasks\">\u003c/div>\n\u003cp class=\"hint\">任务编号只在本报告中有效。各任务可能重叠，额度快照反映同期账号变化，不能全部归到单个任务。推理强度取出现最多的一档。\u003c/p>\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\u003ch2>额度表记录\u003c/h2>\u003cp>按日志里的重置时间分组。可切换窗口查看实际观测值。\u003c/p>\u003cnav id=\"windows\">\u003c/nav>\u003cdiv id=\"meter\">\u003c/div>\u003c/section>\n\u003csection class=\"panel\">\u003ch2>推理强度与使用节奏\u003c/h2>\u003cp>运行复杂任务时，高强度与高调用数可能同时出现。\u003c/p>\u003cdiv id=\"effort\">\u003c/div>\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003ch2>文件覆盖与口径\u003c/h2>\u003cdiv id=\"audit\">\u003c/div>\u003c/section>\n\u003cfooter>TraceDelta 1.1 &nbsp; · &nbsp; 本地离线报告 &nbsp; · &nbsp; 不含会话正文、项目路径、账号或原始 ID。汇总时间与用量仍属私人数据。\u003c/footer>\n\u003c/main>\n\u003cscript id=\"payload\" type=\"application/json\">/*PAYLOAD*/\u003c/script>\n\u003cscript>/*RENDER*/\u003c/script>\n\u003c/body>\n\u003c/html>\n","*{box-sizing:border-box}\n:root{--ink:#13312c;--dim:#5f746e;--border:#dfe8e4;--green:#14856b;--blue:#6887c4;--gold:#d49639;--paper:#f3f6f4;--mint:#e8f6ef}\nbody{margin:0;color:var(--ink);background:var(--paper);font:14px/1.6 -apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",Arial,sans-serif;font-variant-numeric:tabular-nums}\n.wrap{width:min(1250px,93%);margin:auto}header{background:#11372f;color:white}.top,.brand,.intro,.flex,.head,nav,.legend,.split,.chartrow,.meta{display:flex;align-items:center;gap:12px}.top{height:70px}.brand{font-size:22px;font-weight:700;letter-spacing:-.9px}.brand svg{width:35px}\n.label{font:11px ui-monospace,monospace;letter-spacing:1.8px;color:#acd1c3;border-left:1px solid #557c71;padding-left:18px;margin-left:7px}\nbutton{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;white-space:nowrap}\nbutton:focus-visible{outline:3px solid #50ab97;outline-offset:2px}\n#print{margin-left:auto;padding:7px 14px;border-radius:8px;color:#caf5e1;border:1px solid #557f72;font-size:13px}\nh1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:15px}\np,.small,.right,footer{font-size:13px;color:var(--dim)}.intro{justify-content:space-between;margin:26px 0 21px}.intro p{font-size:14px}.right{text-align:right}.right strong{font-size:15px;color:var(--ink)}\n#badge{background:#e1eee7;color:#15705a;border-radius:6px;font-size:12px;padding:3px 9px}\n#badge.example{color:#804f15;background:#ffebcf}\n.summary,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:17px}\n.panel,.card{border-radius:17px;background:white;border:1px solid var(--border);min-width:0;box-shadow:0 2px 4px #1d423509}\n.panel{padding:22px 24px;margin-bottom:17px}.card{padding:17px 21px}.card b{display:block;font-size:clamp(23px,2.4vw,33px);line-height:1.4;letter-spacing:-.9px}\n.card:first-child{background:#115e4e;color:white;border-color:#115e4e}.card:first-child p{color:#d0efe2}.card p:last-child{font-size:12px}\n.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.pair .panel{margin:0}.head,.split{justify-content:space-between}.head{flex-wrap:wrap}\nnav{padding:4px;gap:1px;border-radius:10px;background:#eff3f1;width:fit-content;flex-wrap:wrap}\nnav button{font-size:13px;padding:6px 13px;color:var(--dim);border-radius:7px}.active{background:white;color:#086853;font-weight:650;box-shadow:0 1px 5px #345a5321}\n.chartrow{align-items:stretch;gap:22px;margin-top:18px}.left{min-width:0;flex:1}.legend{gap:20px;color:var(--dim);font-size:12px;flex-wrap:wrap}\n.legend span:before,.point{content:\"\";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--green);margin-right:6px}\n.legend span+span:before{background:var(--blue)}.legend label{cursor:pointer}.legend input{vertical-align:-2px;margin:0 5px 0 0;accent-color:var(--gold)}\n#chart{position:relative;height:219px;margin:20px 4px 0 43px}.gridline{position:absolute;border-top:1px dashed #dfe8e5;width:100%;height:0}.gridline span{position:absolute;top:-10px;right:calc(100% + 10px);font-size:11px;color:var(--dim)}\n.bars{display:flex;position:absolute;inset:0 0 27px}.bar{position:relative;min-width:0;flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;border-radius:6px;padding:0}\n.bar:hover,.bar.selected{background:#dfeee8}.bar i{display:block;width:64%;max-width:30px;flex:none}.bar i:first-child{border-radius:4px 4px 0 0}\n.bar small{position:absolute;top:calc(100% + 6px);font-size:11px;color:var(--dim)}.bar.selected small{font-weight:700;color:#075744}\naside{border-radius:13px;background:#f0f7f3;padding:15px 18px;flex:0 0 242px}\naside strong{font-size:24px;letter-spacing:-.65px}aside .split{margin:7px 0;font-size:13px}\n.breakdown{padding:13px 0 9px;border-bottom:1px solid var(--border)}.split{gap:6px}.split>span:last-child{text-align:right}\n.line{height:6px;background:#eff3f1;border-radius:6px;margin:7px 0}.line i{height:100%;border-radius:6px;display:block}\n.tip{display:grid;grid-template-columns:26px 1fr;gap:13px;margin-top:17px}.tip>b{border-radius:7px;padding-top:3px;text-align:center;background:var(--mint);color:#126451;height:26px;font-weight:650;font-size:13px}\n.tip p{margin-top:3px}.hint{font-size:12px;margin-top:13px}.scroll{overflow:auto;max-height:470px;margin:14px -6px 0}\ntable{width:100%;border-spacing:0;white-space:nowrap;font-size:13px}th,td{padding:10px 11px;text-align:right;border-bottom:1px solid #eaf0ed}th{position:sticky;top:0;background:#f3f7f5;font-size:12px;font-weight:550;color:var(--dim)}th:first-child,td:first-child{text-align:left}\ntd b{font-weight:650}tr:hover td{background:#f4faf7}\n#windows{margin-top:13px}.alert{color:#ad5428;font-weight:600}\n#error,.note{background:#edf7f1;padding:12px 15px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.8}\n#audit p{margin-top:8px;line-height:1.8}.meta{flex-wrap:wrap;margin:12px 0}.meta span{background:#f0f4f2;padding:5px 11px;border-radius:8px;font-size:13px}\nfooter{margin:22px 0 38px;text-align:center;font-size:12px}\n@media(max-width:940px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,1fr)}.chartrow{flex-direction:column}.panel{padding:17px}.card{padding:13px}.right{display:none}aside{flex:auto}.label{display:none}}\n@media(max-width:590px){.wrap{width:93%}.top{height:58px}h1{font-size:24px}h2{font-size:17px}.intro{margin:17px 0}.intro p{font-size:12px}.summary,.pair{gap:9px;margin-bottom:10px}.card b{font-size:22px}.card p:last-child{font-size:11px}.panel{margin-bottom:11px;padding:15px}.brand{font-size:19px}nav button{font-size:12px;padding:6px 8px}.legend{gap:10px}.head{gap:10px}.chartrow{gap:10px}.bar small{font-size:10px}.bar i{width:72%}.flex{gap:7px}#chart{margin-left:35px;margin-right:10px}.bar:first-child small{left:0}.bar:last-child small{right:0}}\n@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#print{display:none}.scroll{max-height:none;overflow:visible}.panel,.summary{break-inside:avoid}.pair{display:block}.wrap{width:99%}.panel{box-shadow:none}th,td{padding:6px;font-size:11px}th{position:static}.pair .panel{margin:0 0 12px}.top{height:44px}}\n","(() => {\n  'use strict';\n  const d=JSON.parse(document.getElementById('payload').textContent);\n  const $=id=>document.getElementById(id), el=(id,html)=>{$(id).innerHTML=html};\n  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});\n  const pct=(a,b)=>b?fmt(a/b*100)+'%':'—';\n  const short=n=>n>=1e8?fmt(n/1e8)+' 亿':n>=1e4?fmt(n/1e4)+' 万':fmt(n);\n  const tiny=n=>n>=1e9?fmt(n/1e9)+'B':n>=1e6?fmt(n/1e6)+'M':n>=1e3?fmt(n/1e3)+'k':fmt(n);\n  const local=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');\n  const when=t=>local(t).slice(5,16),size=n=>n>=1e9?fmt(n/1e9)+' GB':fmt(n/1e6)+' MB';\n  const point=i=>'\u003cspan class=\"point\" style=\"background:'+colors[i]+'\">\u003c/span>';\n  const names={n:'工作调用',fresh:'新增输入',read:'缓存读取',out:'模型输出'};\n  const colors=['var(--green)','var(--blue)','var(--gold)'],rn=['主会话','工作子代理','自动审核'];\n  const row=(a,b)=>'\u003cdiv class=\"split\">\u003cspan>'+a+'\u003c/span>\u003cspan>'+b+'\u003c/span>\u003c/div>';\n  const line=(n,max,color)=>'\u003cdiv class=\"line\">\u003ci style=\"background:'+color+';width:'+(max?Math.min(n/max*100,100):0)+'%\">\u003c/i>\u003c/div>';\n  const table=(heads,lines)=>'\u003cdiv class=\"scroll\">\u003ctable>\u003cthead>\u003ctr>'+heads.map(h=>'\u003cth>'+h+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>\u003ctbody>'+lines.map(items=>'\u003ctr>'+items.map(v=>'\u003ctd>'+v+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/tbody>\u003c/table>\u003c/div>';\n  const work=d.work;\n  $('print').onclick=()=>window.print();\n  $('badge').textContent=d.demo?'虚构示例':'本机数据';\n  if(d.demo)$('badge').className='example';\n  $('period').textContent=local(d.start)+' — '+local(d.end);\n  $('count').textContent=fmt(d.threads)+' 个工作线程　/　'+fmt(d.roots)+' 个根任务';\n  el('summary',Object.entries(names).map(([k,n],i)=>'\u003cdiv class=\"card\">\u003cp>'+n+(i?' · token':' · 次')+'\u003c/p>\u003cb title=\"'+fmt(work[k])+'\">'+(i?short(work[k]):fmt(work[k]))+'\u003c/b>\u003cp>近 7 天占 '+pct(d.recent7[k],work[k])+'\u003c/p>\u003c/div>').join(''));\n  let metric='n',pos=0,review=false;\n  function nav(id,entries,key,go){\n    el(id,entries.map(([k,v])=>'\u003cbutton data-key=\"'+k+'\" class=\"'+(k===key?'active':'')+'\" aria-pressed=\"'+(k===key)+'\">'+v+'\u003c/button>').join(''));\n    for(const b of $(id).children)b.onclick=()=>go(b.dataset.key);\n  }\n  const value=x=>x.work[metric]+(review?x.roles[2][metric]:0);\n  const peak=()=>d.daily.reduce((i,x,j,a)=>value(x)>value(a[i])?j:i,0);\n  function select(i){\n    pos=i;\n    const v=d.daily[pos];\n    const measure=metric==='n'?'调用':names[metric];\n    el('focus','\u003ch3>'+v.day+(v.partial?' · 部分时段':'')+(pos===peak()&&value(v)>0?' · 峰值':'')+'\u003c/h3>\u003cstrong>'+fmt(value(v))+'\u003c/strong> '+measure+\n      v.roles.map((r,j)=>row(point(j)+rn[j],fmt(r[metric]))).join('')+\n      '\u003cp class=\"hint\">'+(value(v)?'工作'+measure+'占 30 天的 '+pct(v.work[metric],work[metric])+'。':'该日没有对应记录。')+(review?'已叠加审核。':'审核单列，未计入柱高。')+'\u003c/p>');\n    for(const [j,b] of [...$('chart').querySelectorAll('button')].entries()){\n      b.classList.toggle('selected',j===pos);b.setAttribute('aria-pressed',String(j===pos));\n    }\n  }\n  function draw(){\n    nav('metrics',Object.entries({...names,n:'调用次数'}),metric,k=>{metric=k;pos=peak();draw()});\n    const top=Math.max(1,...d.daily.map(value)),unit=10**Math.floor(Math.log10(top/4)),max=Math.ceil(top/4/unit)*unit*4;\n    const guides=Array.from({length:5},(_,i)=>'\u003cdiv class=\"gridline\" style=\"bottom:calc('+i*25+'% + '+(27*(1-i/4))+'px)\">\u003cspan>'+tiny(max*i/4)+'\u003c/span>\u003c/div>');\n    const bars=d.daily.map((v,i)=>{\n      const text=v.day+' · '+fmt(value(v));\n      return '\u003cbutton class=\"bar\" title=\"'+text+'\" aria-label=\"'+text+'\">'+[2,1,0].filter(j=>(review||j\u003c2)&&v.roles[j][metric]).map(j=>'\u003ci style=\"height:'+v.roles[j][metric]/max*100+'%;background:'+colors[j]+'\">\u003c/i>').join('')+\n      (i%(innerWidth\u003c620?6:3)===0?'\u003csmall>'+v.day.slice(5).replace('-','/')+'\u003c/small>':'')+'\u003c/button>';\n    });\n    el('chart',guides.join('')+'\u003cdiv class=\"bars\">'+bars.join('')+'\u003c/div>');\n    [...$('chart').querySelectorAll('button')].forEach((b,j)=>{b.onclick=()=>select(j);b.onfocus=()=>select(j)});\n    select(pos);\n  }\n  $('reviews').onchange=e=>{review=e.target.checked;pos=peak();draw()};\n  pos=peak();draw();\n  window.addEventListener('resize',draw);\n  el('roles',d.roles.map((v,i)=>'\u003cdiv class=\"breakdown\">'+row(point(i)+'\u003cb>'+rn[i]+'\u003c/b>',fmt(v.n)+' 次 · '+(i===2?'单列':pct(v.n,work.n)))+line(v.n,i===2?d.all.n:work.n,colors[i])+\n      '\u003cp>新增输入 '+short(v.fresh)+'　读取 '+short(v.read)+'　输出 '+short(v.out)+'\u003c/p>\u003c/div>').join('')+\n      '\u003cp class=\"hint\">主会话与子代理按工作调用计算占比。审核条形按全部 '+fmt(d.all.n)+' 条记录计算。是否扣减订阅额度由服务端决定。\u003c/p>');\n  const ideas=[\n    ['先检查长时间中断后的上下文','同一线程间隔至少 4 小时后恢复 '+fmt(d.gaps.n)+' 次，占新增输入 '+pct(d.gaps.fresh,work.fresh)+'。其中 '+d.bursts.n+' 次单次新增至少 5 万。跨天时可先整理简短交接摘要。'],\n    ['为长任务设置阶段检查点',d.heavy+' 个任务各调用至少 100 次，合计占工作调用 '+pct(d.heavyCalls,work.n)+'。先试跑一个样本，再批量执行；重复读取前核对已有结果。'],\n    ['把并行工作拆成互不重复的部分','工作子代理贡献 '+pct(d.roles[1].fresh,work.fresh)+' 的新增输入和 '+pct(d.roles[1].out,work.out)+' 的输出。优先给不同代理分配独立材料和明确范围。']\n  ];\n  el('ideas',ideas.map(([h,p],i)=>'\u003cdiv class=\"tip\">\u003cb>0'+(i+1)+'\u003c/b>\u003cdiv>\u003ch3>'+h+'\u003c/h3>\u003cp>'+p+'\u003c/p>\u003c/div>\u003c/div>').join(''));\n  $('coverage').textContent='有根任务标识的工作调用占 '+pct(d.mapped,work.n)+'，缺失标识的记录仍计入工作总数。';\n  el('tasks',d.top.length?table(['编号','首末调用 · 北京时间','调用','子代理调用','新增输入','缓存读取','输出','主要强度','同期周表'],d.top.map((v,i)=>[\n    '\u003cb>T'+String(i+1).padStart(2,'0')+'\u003c/b>',when(v.start)+' → '+(when(v.start).slice(0,5)===when(v.end).slice(0,5)?when(v.end).slice(-5):when(v.end)),\n    '\u003cb>'+fmt(v.work.n)+'\u003c/b>',fmt(v.sub.n),fmt(v.work.fresh),short(v.work.read),fmt(v.work.out),v.effort,v.meter?v.meter.join('% → ')+'%':'—'\n  ])):'\u003cp class=\"note\">这批数据没有根任务标识。\u003c/p>');\n  function meters(k){\n    const v=k==='five'?d.five:d.week,hit=v.filter(x=>x.max>=100);\n    nav('windows',[['week','周窗口'],['five','5 小时窗口']],k,meters);\n    el('meter',v.length?'\u003cdiv class=\"note\">'+v.length+' 个观测窗口，'+hit.length+' 个曾显示达到 100%。\u003c/div>'+table(['首次观测','末次观测','首值 → 末值','最高值'],v.slice().reverse().map(x=>[when(x.start),when(x.end),x.first+'% → '+x.last+'%','\u003cb class=\"'+(x.max>=100?'alert':'')+'\">'+x.max+'%\u003c/b>'])):'\u003cp class=\"note\">没有对应额度快照，无法推断额度变化。\u003c/p>');\n  }\n  meters('week');\n  el('effort',d.efforts.map(v=>'\u003cdiv style=\"margin-top:11px\">'+row('\u003cb>'+v.key+'\u003c/b>',fmt(v.n)+' 次 · '+pct(v.n,work.n))+line(v.n,work.n,colors[0])+'\u003c/div>').join('')+\n    table(['窗口','工作调用','新增输入','输出'],[['前 15 天',d.previous],['后 15 天',d.recent],['近 7 天',d.recent7]].map(([name,a])=>[name,fmt(a.n),short(a.fresh),short(a.out)]))+\n    '\u003cp class=\"hint\">近 7 天包含在后 15 天内。强度分布描述使用习惯，不能据此测算降档能节省多少额度。\u003c/p>');\n  const io=d.io,s=d.parser,bad=Math.max(0,s.invalid-io.oversizedIgnored);\n  el('audit','\u003cdiv class=\"meta\">'+[fmt(io.files)+' 份文件',fmt(io.compressed)+' 份压缩',io.bytes?'读取 '+size(io.bytes):'内置样例',io.biggest?'最大文件 '+size(io.biggest):'',fmt(s.inheritedHeaders)+' 个继承头已排除',fmt(s.duplicates)+' 条重复或重叠快照'].filter(Boolean).map(x=>'\u003cspan>'+x+'\u003c/span>').join('')+'\u003c/div>'+\n    '\u003cp>扫描统计覆盖整批文件。窗口按事件时间左闭右开，首尾日可能不完整。主会话与工作子代理合计为工作量，自动审核单列。超长行 '+s.oversized+' 条，已识别非用量 '+io.oversizedIgnored+' 条。另有 '+bad+' 条异常或无法确认，可能影响完整性。\u003c/p>'+\n    '\u003cp>新增输入为输入减缓存读取，输出已包含推理。按同线程上一次可见调用计算中断；缺失的历史无法还原。旧格式累计差可能代表多次调用。混合格式同线程优先逐响应，可能缺少早期片段。\u003c/p>'+\n    '\u003cp>周表和 5 小时表取本地快照。重置时间相差 120 秒以内按同一窗口汇总，不跨窗口相加。快照受并行任务、其他设备、重置与更新延迟影响。Token 与真实扣费不等价。\u003c/p>');\n})();\n",data);
+// TraceDelta · 输入仅限用户选择的 JSONL。每一行只提取白名单字段。
+(() => {
+  'use strict';
+  const UNKNOWN = '未知';
+  const MAX_LINE = 4 * 1024 * 1024;
+  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const label = (value, limit = 256) => {
+    if (typeof value !== 'string' || value.length > limit) return '';
+    return value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+  };
+  const total = u => u.input + u.read + u.write + u.output;
+  const tuple = u => [u.input, u.read, u.write, u.output];
+  const same = (a, b) => a.input === b.input && a.read === b.read &&
+    a.write === b.write && a.output === b.output;
+
+  function timestamp(value) {
+    if (Number.isSafeInteger(value)) {
+      const ms = value < 1e11 ? value * 1000 : value;
+      return ms >= 0 && ms < 253402300800000 ? ms : NaN;
+    }
+    if (typeof value !== 'string' || value.length > 64 ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/i.test(value)) return NaN;
+    const date = value.slice(0, 10);
+    const day = Date.parse(date);
+    if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date) return NaN;
+    return Date.parse(value);
+  }
+
+  // Codex 的 input 含缓存读取，output 已含 reasoning。Claude 的三种输入互斥。
+  function usage(raw, claude = false) {
+    if (!object(raw)) return null;
+    const readKey = claude ? 'cache_read_input_tokens' : 'cached_input_tokens';
+    const keys = ['input_tokens', readKey, 'output_tokens'];
+    if (claude) keys.push('cache_creation_input_tokens');
+    if (!keys.some(k => Object.hasOwn(raw, k))) return null;
+    for (const k of keys) {
+      if (Object.hasOwn(raw, k) && (!Number.isSafeInteger(raw[k]) || raw[k] < 0)) return null;
+    }
+    const read = raw[readKey] ?? 0;
+    const input = (raw.input_tokens ?? 0) - (claude ? 0 : read);
+    const write = claude ? raw.cache_creation_input_tokens ?? 0 : 0;
+    const output = raw.output_tokens ?? 0;
+    const u = { input, read, write, output };
+    return input >= 0 && Number.isSafeInteger(total(u)) ? u : null;
+  }
+
+  const threadId = p => label(p.id) || label(p.thread_id) || label(p.session_id);
+  const reasoning = raw => Number.isSafeInteger(raw?.reasoning_output_tokens) &&
+    raw.reasoning_output_tokens >= 0 && raw.reasoning_output_tokens <= (raw.output_tokens || 0)
+    ? raw.reasoning_output_tokens : 0;
+  function identify(p) {
+    const src = p.source;
+    const sub = src?.subagent ?? src?.sub_agent;
+    const parent = label(p.parent_thread_id) || label(sub?.thread_spawn?.parent_thread_id) ||
+      label(sub?.parent_thread_id);
+    const firstOrdinal = Number.isSafeInteger(p.subagent_history_start_ordinal)
+      && p.subagent_history_start_ordinal > 0 ? p.subagent_history_start_ordinal : 0;
+    const review = p.thread_source === 'guardian_review' || src === 'guardian_review'
+      || sub === 'guardian_review' || sub?.guardian_review != null || src?.guardian_review != null;
+    const child = parent || firstOrdinal || sub != null || [p.thread_source, src].some(
+      v => v === 'subagent' || v === 'sub_agent');
+    return { session: threadId(p), role: review ? 'review' : child ? 'subagent' : 'main',
+      version: label(p.cli_version), project: label(p.cwd, 4096), model: label(p.model),
+      firstOrdinal, parent };
+  }
+
+  function create({ detail = false } = {}) {
+    const stats = { lines: 0, invalid: 0, ignored: 0, duplicates: 0,
+      oversized: 0, resets: 0, shadowed: 0, inheritedHeaders: 0, inheritedRows: 0 };
+    const headers = new Map();
+    const limits = [];
+    const limitKeys = new Set();
+    const claude = new Map();
+    const direct = new Map();
+    const snapshots = new Map();
+    const seenSnapshots = new Set();
+    let file = 0;
+    let context = {};
+    let result;
+
+    function startFile() {
+      context = {};
+      file++;
+    }
+
+    function addClaude(event) {
+      const message = event.message;
+      if (!object(message) || message.usage == null || message.model === '<synthetic>') {
+        stats.ignored++;
+        return;
+      }
+      const time = timestamp(event.timestamp);
+      const u = usage(message.usage, true);
+      if (!u || !Number.isFinite(time)) { stats.invalid++; return; }
+      const session = label(event.sessionId) || UNKNOWN;
+      const model = label(message.model) || UNKNOWN;
+      const req = label(event.requestId);
+      const msg = label(message.id);
+      const key = JSON.stringify(req || msg ? [req, msg] : [session, time, model, ...tuple(u)]);
+      const prev = claude.get(key);
+      if (prev) {
+        stats.duplicates++;
+        // 一次响应有多行快照，末行可能反而全为 0。只选总量最大的完整快照。
+        if (total(prev) >= total(u)) return;
+      }
+      if (total(u) === 0) { stats.ignored++; return; }
+      claude.set(key, {
+        provider: 'Claude Code', time, model, version: label(event.version) || UNKNOWN,
+        project: label(event.cwd, 4096) || UNKNOWN, session,
+        agent: event.isSidechain === true || event.isSubagent === true || !!label(event.agentId),
+        ...u
+      });
+    }
+
+    function meta(p) {
+      context = identify(p);
+      // 按真实线程 ID 留一份最明确的身份。切换文件只清空当前上下文。
+      // 除子代理外，普通 fork 也可能有 forked_from_id，所以它本身不是判断依据。
+      if (!context.session) return;
+      const prev = headers.get(context.session);
+      const rank = { main: 0, subagent: 1, review: 2 };
+      if (!prev || rank[context.role] > rank[prev.role] ||
+        (prev.role === context.role && !prev.parent && context.parent)) {
+        headers.set(context.session, { ...context });
+      }
+    }
+
+    function inherited(event, p) {
+      // 子代理日志第 0 行是自己的头，复制的父级历史中可能再次出现 session_meta。
+      // 必须在更新 context 前判断。显式的序号 0 则允许合并日志切换到另一真实会话。
+      const header = event.type === 'session_meta';
+      const ordinal = Number.isSafeInteger(event.ordinal) && event.ordinal >= 0;
+      let skip = false;
+      if (header && !context.started && context.parent && context.parent === threadId(p)) {
+        // 部分分叉副本沿用原头的 ordinal=0。明确的父线程 ID 优先。
+        skip = true;
+      } else if (header && ordinal && event.ordinal === 0) {
+        return false;
+      } else if (context.firstOrdinal && ordinal) {
+        skip = event.ordinal < context.firstOrdinal;
+        if (!skip) context.inCopy = false;
+      } else if (context.session && context.role !== 'main' && !context.started) {
+        // 缺失 ordinal 时只使用显式 ID 或紧随子头、处于声明的历史段的头。
+        // 不能按保留下来的行号猜测序号，读取器可能已跳过正文。
+        if (header) {
+          skip = !!context.firstOrdinal;
+        } else {
+          const thread = label(p.thread_id);
+          if (thread === context.session) context.inCopy = false;
+          skip = !!((thread && thread === context.parent) ||
+            (context.inCopy && thread && thread !== context.session));
+        }
+      }
+      if (skip) {
+        if (header) { stats.inheritedHeaders++; context.inCopy = true; }
+        else stats.inheritedRows++;
+      }
+      return skip;
+    }
+
+    function collectLimits(p, time, session, ctx) {
+      const r = p.rate_limits;
+      if (!detail || !Number.isFinite(time) || !object(r) ||
+        (r.limit_id != null && r.limit_id !== 'codex')) return;
+      for (const w of [r.primary, r.secondary]) {
+        if (!object(w)) continue;
+        const minutes = w.window_minutes, used = w.used_percent, reset = timestamp(w.resets_at);
+        if (!Number.isSafeInteger(minutes) || minutes <= 0 || !Number.isFinite(used) ||
+            used < 0 || !Number.isFinite(reset)) continue;
+        const key = JSON.stringify([time, minutes, used, reset, session]);
+        if (limitKeys.has(key)) continue;
+        limitKeys.add(key);
+        limits.push({ time, minutes, used, reset, session, role: ctx.role || 'main',
+          model: label(p.model) || ctx.model });
+      }
+    }
+
+    function resolveRole(session, model, fallback) {
+      if (model === 'codex-auto-review') return 'review';
+      return headers.get(session)?.role || fallback || 'main';
+    }
+
+    function finalize(row) {
+      let role = row.agent ? 'subagent' : 'main';
+      if (row.provider === 'Codex') {
+        const meta = headers.get(row.session);
+        if (meta) {
+          if (row.project === UNKNOWN && meta.project) row.project = meta.project;
+          if (row.model === UNKNOWN && meta.model) row.model = meta.model;
+          if (row.version === UNKNOWN && meta.version) row.version = meta.version;
+          if (detail && !row.parent && meta.parent) row.parent = meta.parent;
+        }
+        role = resolveRole(row.session, row.model, row.role);
+        row.agent = role !== 'main';
+      }
+      // 默认保留 v1.0 的可枚举白名单，UI 直接读 role；完整分析显式启用 detail。
+      Object.defineProperty(row, 'role', { value: role, enumerable: detail });
+    }
+
+    function addCodex(event, p, isRecord) {
+      const info = p.info;
+      const time = timestamp(event.timestamp);
+      const thread = label(p.thread_id) || context.session || label(p.session_id);
+      const ctx = thread && context.session && thread !== context.session
+        ? (headers.get(thread) || {}) : context;
+      collectLimits(p, time, thread, ctx);
+      if (!isRecord && info == null) { stats.ignored++; return; }
+      context.started = true;
+      const last = isRecord ? usage(p.usage) : usage(info.last_token_usage);
+      const cumulative = !isRecord && info.total_token_usage != null
+        ? usage(info.total_token_usage) : null;
+      if (!Number.isFinite(time) || (!last && !cumulative) ||
+          (!isRecord && ((info.total_token_usage != null && !cumulative) ||
+            (info.last_token_usage != null && !last)))) {
+        stats.invalid++;
+        return;
+      }
+      // 无线程 ID 的不同文件不能共用累计基线。若截取的日志先出现快照，
+      // 直到逐响应记录才给出 ID，将同文件这段快照关联回对应线程。
+      const anonymous = 'f:' + file;
+      const group = thread ? 's:' + thread : anonymous;
+      if (thread && !context.session) {
+        context.session = thread;
+        if (snapshots.has(anonymous)) {
+          if (!snapshots.has(group)) snapshots.set(group, []);
+          const target = snapshots.get(group);
+          for (const item of snapshots.get(anonymous)) {
+            item.row.session = thread;
+            target.push(item);
+          }
+          snapshots.delete(anonymous);
+        }
+      }
+      const row = {
+        provider: 'Codex', time, model: label(p.model) || label(info?.model) || ctx.model || UNKNOWN,
+        version: label(p.cli_version) || ctx.version || UNKNOWN,
+        project: label(p.cwd, 4096) || ctx.project || UNKNOWN,
+        session: thread || UNKNOWN, role: ctx.role || 'main'
+      };
+      if (detail) {
+        row.turn = label(p.turn_id) || ctx.turn || '';
+        row.root = label(p.root_turn_id) || ctx.root || row.turn;
+        row.parent = ctx.parent || '';
+        row.effort = label(p.effort) || ctx.effort || UNKNOWN;
+        row.reasoning = reasoning(isRecord ? p.usage : info.last_token_usage);
+        if (isRecord && label(p.response_id, 512)) row.response = label(p.response_id, 512);
+      }
+      if (isRecord) {
+        if (total(last) === 0) { stats.ignored++; return; }
+        const id = label(p.response_id, 512);
+        const key = JSON.stringify(id ? [id] : [thread, time, row.model, ...tuple(last)]);
+        if (direct.has(key)) { stats.duplicates++; return; }
+        direct.set(key, { group, row: { ...row, ...last } });
+        return;
+      }
+      const key = JSON.stringify([thread, time, cumulative !== null, ...tuple(cumulative || last)]);
+      if (seenSnapshots.has(key)) { stats.duplicates++; return; }
+      seenSnapshots.add(key);
+      if (!snapshots.has(group)) snapshots.set(group, []);
+      snapshots.get(group).push({ row, cumulative, last,
+        cumulativeReasoning: detail ? reasoning(info.total_token_usage) : 0 });
+    }
+
+    function line(raw) {
+      stats.lines++;
+      // 分块读取器可用 null 通知此行已在拼接前截断。
+      if (raw === null || (typeof raw === 'string' && raw.length > MAX_LINE)) {
+        stats.oversized++;
+        stats.invalid++;
+        return;
+      }
+      if (typeof raw !== 'string') { stats.invalid++; return; }
+      raw = raw.trim();
+      if (!raw) { stats.ignored++; return; }
+      let event;
+      try { event = JSON.parse(raw); } catch { stats.invalid++; return; }
+      if (!object(event)) { stats.invalid++; return; }
+      if (event.type === 'assistant') { addClaude(event); return; }
+      const p = event.payload;
+      if (!object(p)) { stats.ignored++; return; }
+      if (inherited(event, p)) { stats.ignored++; return; }
+      if (event.type === 'session_meta') meta(p);
+      else if (event.type === 'turn_context') {
+        context.model = label(p.model) || context.model;
+        context.project = label(p.cwd, 4096) || context.project;
+        if (detail) {
+          context.turn = label(p.turn_id);
+          context.root = label(p.root_turn_id);
+          context.effort = label(p.effort);
+        }
+      } else if (event.type === 'token_usage_record' ||
+                 (event.type === 'event_msg' && p.type === 'token_count')) {
+        addCodex(event, p, event.type === 'token_usage_record');
+        return;
+      }
+      stats.ignored++;
+    }
+
+    function finish() {
+      if (result) return result;
+      const rows = Array.from(claude.values());
+      const modern = new Set();
+      for (const { group, row } of direct.values()) {
+        modern.add(group);
+        rows.push(row);
+      }
+      for (const [group, events] of snapshots) {
+        // 同一线程只用一套账，逐响应记录优先。混合版本或残缺文件可能漏记旧段。
+        if (modern.has(group)) {
+          stats.shadowed += events.length;
+          stats.duplicates += events.length;
+          continue;
+        }
+        events.sort((a, b) => a.row.time - b.row.time);
+        let prev = null, prevReasoning = 0;
+        for (const { row, cumulative, last, cumulativeReasoning } of events) {
+          let u = last;
+          if (cumulative) {
+            if (prev && same(prev, cumulative)) { stats.duplicates++; continue; }
+            const reset = prev && (prev.input > cumulative.input || prev.read > cumulative.read ||
+                                   prev.output > cumulative.output);
+            if (reset) stats.resets++;
+            // 优先用本次值，防止残缺日志把先前整段累计归到第一条记录上。
+            if (!u) {
+              u = !prev || reset ? cumulative : {
+                input: cumulative.input - prev.input,
+                read: cumulative.read - prev.read,
+                write: 0, output: cumulative.output - prev.output
+              };
+            }
+            if (detail && !last) {
+              const diff = cumulativeReasoning - (reset ? 0 : prevReasoning);
+              row.reasoning = diff >= 0 && diff <= u.output ? diff : 0;
+            }
+            prev = cumulative;
+            prevReasoning = cumulativeReasoning;
+          } else {
+            if (detail) prevReasoning += row.reasoning;
+            // 仅有本次值时仍需推进基线，避免下个累计量重复计算。
+            prev = prev ? { input: prev.input + u.input, read: prev.read + u.read,
+              write: 0, output: prev.output + u.output } : u;
+          }
+          if (total(u) === 0) { stats.ignored++; continue; }
+          rows.push({ ...row, ...u });
+        }
+      }
+      rows.forEach(finalize);
+      rows.sort((a, b) => a.time - b.time);
+      if (detail) {
+        for (const w of limits) {
+          w.role = resolveRole(w.session, w.model, w.role);
+          delete w.model;
+          delete w.session;
+        }
+        limits.sort((a, b) => a.time - b.time);
+      }
+      headers.clear();
+      limitKeys.clear();
+      claude.clear();
+      direct.clear();
+      snapshots.clear();
+      seenSnapshots.clear();
+      context = {};
+      result = detail ? { rows, stats, limits } : { rows, stats };
+      return result;
+    }
+    return { startFile, line, finish };
+  }
+  globalThis.TDParser = { create };
+})();
+
+// Raw bytes from ONE decompressed file. Call parser.startFile() before read().
+// The same implementation runs in Node and the standalone browser application.
+(() => {
+  'use strict';
+  const MAX_UNITS = 4 * 1024 * 1024;
+  // One UTF-16 code unit takes at most 3 UTF-8 bytes, plus a BOM and trailing CR.
+  const MAX_BYTES = 3 * MAX_UNITS + 4;
+  const LF = 10, CR = 13;
+  const HEADER = 512;
+  const prefixDecoder = new TextDecoder('utf-8');
+  // Restrict the shortcut to known, top-level Codex envelopes. A nested
+  // payload.type can otherwise hide a real measurement in an unfamiliar layout.
+  const prefix = /^\s*\{\s*(?:(?:"ordinal"\s*:\s*\d+|"timestamp"\s*:\s*(?:"[^"\\]*"|\d+))\s*,\s*)*"type"\s*:\s*"(response_item|event_msg|assistant|compacted)"/;
+  const skipEvent = /^\s*,\s*"payload"\s*:\s*\{\s*"type"\s*:\s*"(?:item_completed|raw_response_completed|user_message|agent_message|task_started|task_complete|turn_aborted|thread_settings_applied|context_compacted)"/;
+  function unneeded(bytes, codexOnly) {
+    const header = prefixDecoder.decode(bytes.subarray(0, HEADER));
+    const m = prefix.exec(header);
+    if (!m) return false;
+    return m[1] === 'response_item' || m[1] === 'compacted' || (m[1] === 'assistant' && codexOnly) ||
+      (m[1] === 'event_msg' && skipEvent.test(header.slice(m[0].length)));
+  }
+
+  // The optional callback only gets the fields needed for an aggregate audit.
+  // Never forward the original event, nested instructions, prompts or tool data.
+  const scalar = (o, keys) => {
+    const copy = {};
+    for (const k of keys) {
+      const v = o?.[k];
+      if (typeof v === 'string' || typeof v === 'boolean' || Number.isFinite(v)) copy[k] = v;
+    }
+    return copy;
+  };
+  const usage = v => scalar(v, ['input_tokens','cached_input_tokens','cache_write_input_tokens',
+    'output_tokens','reasoning_output_tokens','total_tokens']);
+  function auditEvent(e) {
+    const p = e?.payload;
+    if (!p || typeof p !== 'object') return;
+    const out = scalar(e, ['timestamp','ordinal','type']);
+    const a = scalar(p, ['id','thread_id','session_id','root_turn_id','turn_id','model']);
+    if (e.type === 'session_meta') {
+      Object.assign(a, scalar(p, ['cli_version','parent_thread_id','forked_from_id','thread_source',
+        'subagent_history_start_ordinal']));
+      if (typeof p.source === 'string') a.source = p.source;
+      else if (p.source?.subagent || p.source?.sub_agent) a.source = 'subagent';
+    } else if (e.type === 'turn_context') {
+      Object.assign(a, scalar(p, ['effort']));
+    } else if (e.type === 'token_usage_record') {
+      Object.assign(a, scalar(p, ['response_id']));
+      if (p.usage) a.usage = usage(p.usage);
+      if (p.thread_token_usage) a.thread_token_usage = usage(p.thread_token_usage);
+    } else if (e.type === 'event_msg' && p.type === 'token_count') {
+      a.type = 'token_count';
+      if (p.info) {
+        a.info = {};
+        for (const k of ['last_token_usage','total_token_usage']) {
+          if (p.info[k]) a.info[k] = usage(p.info[k]);
+        }
+      }
+      const r = p.rate_limits;
+      if (r) {
+        a.rate_limits = scalar(r, ['limit_id','plan_type']);
+        for (const k of ['primary','secondary']) {
+          if (r[k]) a.rate_limits[k] = scalar(r[k], ['used_percent','window_minutes','resets_at']);
+        }
+      }
+    } else return;
+    out.payload = a;
+    return out;
+  }
+
+  async function read(chunks, parser, {onEvent, check, codexOnly = false} = {}) {
+    const stats = {lines:0, bytes:0, oversized:0, oversizedIgnored:0, invalidUtf8:0,
+      fastIgnored:0, maxLineBytes:0, example:false};
+    const decoder = new TextDecoder('utf-8', { fatal:true });
+    // A single bounded carry buffer. No list of subarrays referencing the
+    // original chunks (the decompressor may reuse those buffers immediately).
+    let carry = new Uint8Array(8192), used = 0, lineBytes = 0;
+    function append(part) {
+      lineBytes += part.length;
+      const count = lineBytes > MAX_BYTES
+        ? Math.max(0, Math.min(part.length, HEADER - used)) : part.length;
+      if (!count) return;
+      if (used + count > carry.length) {
+        const grown = new Uint8Array(Math.min(MAX_BYTES, Math.max(carry.length * 2, used + count)));
+        grown.set(carry.subarray(0, used));
+        carry = grown;
+      }
+      carry.set(part.subarray(0, count), used);
+      used += count;
+    }
+    function emit(data, n) {
+      stats.lines++;
+      stats.maxLineBytes = Math.max(stats.maxLineBytes, n);
+      const oversize = () => {
+        stats.oversized++;
+        if (unneeded(data, codexOnly)) stats.oversizedIgnored++;
+        parser.line(null);
+      };
+      if (n > MAX_BYTES) return oversize();
+      if (data[n - 1] === CR) data = data.subarray(0, --n);
+      if (n > HEADER && n <= MAX_UNITS && data[n - 1] === 125 && unneeded(data, codexOnly)) {
+        stats.fastIgnored++;
+        parser.line('');
+        return;
+      }
+      let line;
+      try { line = decoder.decode(data); }
+      catch {
+        stats.invalidUtf8++;
+        parser.line('{'); // record one invalid row without replacement text
+        return;
+      }
+      if (line.length > MAX_UNITS) return oversize();
+      if (stats.lines === 1 || onEvent || codexOnly) {
+        let event;
+        try { event = JSON.parse(line); } catch { /* parser tracks malformed lines */ }
+        if (stats.lines === 1 && event?.type === 'tracedelta_example' && event.synthetic === true) {
+          stats.example = true;
+        }
+        if (codexOnly && event?.type === 'assistant') {
+          stats.fastIgnored++;
+          parser.line('');
+          return;
+        }
+        if (onEvent && event) {
+          const audit = auditEvent(event);
+          if (audit) onEvent(audit);
+        }
+      }
+      parser.line(line);
+    }
+    for await (const chunk of chunks) {
+      check?.();
+      if (!(chunk instanceof Uint8Array)) throw new TypeError('需要解压后的字节流');
+      stats.bytes += chunk.byteLength;
+      let start = 0;
+      while (start < chunk.length) {
+        const stop = chunk.indexOf(LF, start);
+        if (stop < 0) {
+          append(chunk.subarray(start));
+          break;
+        }
+        const part = chunk.subarray(start, stop);
+        if (!lineBytes) emit(part, part.length);
+        else {
+          append(part);
+          emit(carry.subarray(0, used), lineBytes);
+          used = lineBytes = 0;
+        }
+        start = stop + 1;
+      }
+    }
+    check?.();
+    if (lineBytes) emit(carry.subarray(0, used), lineBytes);
+    return stats;
+  }
+  globalThis.TDReader = { read };
+})();
+
+// Browser fallback for RFC 8878 Zstandard frames. No native code or dependencies.
+// Input and output chunks are bounded by the caller and the 128 KiB block limit.
+// Each independent frame resets the entropy tables, offsets, history and checksum.
+(() => {
+  'use strict';
+  const MAX_BLOCK = 131072;
+  const MAX_WINDOW = 128 * 1024 * 1024;
+  const fail = message => {throw Error('Zstd 解压失败，' + message)};
+  function check(ok, msg = '压缩数据损坏或格式错误。'){if(!ok)fail(msg)}
+  function u(a, i, n){
+    check(i >= 0 && i+n <= a.length);
+    let v=0;
+    while(n) v = v*256 + a[i + --n];
+    return v;
+  }
+  const log = x => 31 - Math.clz32(x);
+  function getBits(a,p,n){
+    if(!n)return 0;
+    const i=p>>>3, j=p&7;
+    let v = ((a[i] | a[i+1]<<8 | a[i+2]<<16 | a[i+3]<<24)>>>j);
+    if(n+j>32) v += (a[i+4] || 0)*2**(32-j);
+    return v < 2**n ? v : v%2**n;
+  }
+  // Entropy streams end with a single 1 followed by alignment 0s.
+  class Back {
+    constructor(a){
+      check(a.length && a[a.length-1]);
+      this.data=a;
+      this.pos=(a.length-1)*8 + log(a[a.length-1]);
+    }
+    read(n){
+      this.pos-=n;
+      check(this.pos>=0,'压缩块位流不完整。');
+      return getBits(this.data,this.pos,n);
+    }
+    peek(n){
+      return this.pos >= n ? getBits(this.data,this.pos-n,n) :
+        getBits(this.data,0,this.pos) << (n-this.pos);
+    }
+  }
+
+  // Finite State Entropy table. A normalized count of -1 reserves one high slot.
+  function fse(count,bits){
+    const n=1<<bits, symbols=new Uint8Array(n);
+    const step=(n>>1)+(n>>3)+3;
+    let hi=n-1,pos=0;
+    for(let s=0;s<count.length;s++)if(count[s]<0)symbols[hi--]=s;
+    for(let s=0;s<count.length;s++)for(let i=0;i<count[s];i++){
+      symbols[pos]=s;
+      do{pos=(pos+step)&(n-1)}while(pos>hi);
+    }
+    check(pos===0);
+    const next=Array.from(count,Math.abs), table=[];
+    for(const s of symbols){
+      const curr=next[s]++, k=bits-log(curr);
+      table.push({s,k,base:(curr<<k)-n});
+    }
+    return {bits,table};
+  }
+  function readFSE(data,maxBits,maxSymbol){
+    let p=0;
+    function take(k){
+      const v=getBits(data,p,k);
+      p+=k;check(p<=data.length*8);
+      return v;
+    }
+    const bits=5+take(4),counts=[];
+    check(bits<=maxBits);
+    let left=(1<<bits)+1;
+    while(left>1){
+      check(counts.length<=maxSymbol);
+      const k=log(left), edge=1<<k, cutoff=2*edge-1-left;
+      let v=take(k);
+      if(v>=cutoff && take(1))v+=edge-cutoff;
+      const count=v-1;
+      counts.push(count);
+      left-=Math.abs(count);
+      if(!count){
+        let run;
+        do {
+          run=take(2);
+          for(let j=0;j<run;j++)counts.push(0);
+          check(counts.length<=maxSymbol);
+        }while(run===3);
+      }
+    }
+    check(left===1);
+    return [fse(counts,bits),(p+7)>>>3];
+  }
+  function weights(a){
+    const [ft,n]=readFSE(a,6,11);
+    const b=new Back(a.subarray(n)), state=[b.read(ft.bits),b.read(ft.bits)],out=[];
+    let i=0;
+    for(;;){
+      const e=ft.table[state[i]];
+      out.push(e.s);
+      check(out.length<=255);
+      if(b.pos<e.k){
+        out.push(ft.table[state[1-i]].s);
+        break;
+      }
+      state[i]=e.base+b.read(e.k);
+      i=1-i;
+    }
+    return out;
+  }
+  function readHuff(a){
+    check(a.length>0);
+    const n=a[0], w=[];
+    let skip=1;
+    if(n>=128){
+      const count=n-127;
+      skip+=Math.ceil(count/2);
+      check(a.length>=skip);
+      for(let i=0;i<count;i++)w.push((a[1+(i>>1)]>>(i%2?0:4))&15);
+    }else{
+      skip+=n;check(a.length>=skip);
+      w.push(...weights(a.subarray(1,skip)));
+    }
+    let used=0;
+    for(const q of w){check(q<=11);if(q)used+=1<<(q-1)}
+    const bits=log(used)+1, final=(1<<bits)-used;
+    check(bits>0&&bits<=11&&w.length<=255&&!(final&(final-1)));
+    w.push(log(final)+1);
+    const sym=new Uint8Array(1<<bits),length=new Uint8Array(1<<bits);
+    let p=0;
+    for(let q=1;q<=bits;q++)for(let i=0;i<w.length;i++)if(w[i]===q){
+      const end=p+(1<<(q-1));
+      sym.fill(i,p,end);length.fill(bits+1-q,p,end);p=end;
+    }
+    check(p===sym.length);
+    return [{sym,length,bits},skip];
+  }
+  function unpackLiterals(a,dest,start,end,h){
+    const b=new Back(a);
+    for(let i=start;i<end;i++){
+      const p=b.peek(h.bits);
+      dest[i]=h.sym[p];
+      b.pos-=h.length[p];
+      check(b.pos>=0);
+    }
+    check(b.pos===0);
+  }
+  function decodeLiterals(data,state){
+    const mode=data[0]&3, size=(data[0]>>2)&3;
+    if(mode<2){
+      const header=size===1?2:size===3?3:1;
+      const count=u(data,0,header)>>(header===1?3:4);
+      const next=header+(mode?1:count);
+      check(next<=data.length&&count<=state.limit);
+      return [mode?new Uint8Array(count).fill(data[header]):data.subarray(header,next),next];
+    }
+    const header=Math.max(3,size+2),bits=(8*header-4)/2;
+    const both=Math.floor(u(data,0,header)/16);
+    const count=both%(1<<bits),stored=Math.floor(both/(1<<bits));
+    const next=header+stored;
+    check(count<=state.limit&&next<=data.length);
+    let src=data.subarray(header,next);
+    if(mode===2){
+      const [h,skip]=readHuff(src);
+      state.h=h;src=src.subarray(skip);
+    }
+    check(state.h);
+    const out=new Uint8Array(count);
+    if(!size)unpackLiterals(src,out,0,count,state.h);
+    else {
+      const step=Math.ceil(count/4);
+      check(step*3<=count&&src.length>=10);
+      let from=6;
+      for(let i=0;i<4;i++){
+        const until=i===3?src.length:from+u(src,2*i,2);
+        check(until<=src.length);
+        unpackLiterals(src.subarray(from,until),out,i*step,Math.min(count,(i+1)*step),state.h);
+        from=until;
+      }
+    }
+    return [out,next];
+  }
+
+  // Default normalized distributions and additional length bits from RFC 8878.
+  const defaults=[
+    fse([4,3,2,2,2,2,2,2, 2,2,2,2,2,1,1,1, 2,2,2,2,2,2,2,2, 2,3,2,1,1,1,1,1, -1,-1,-1,-1],6),
+    fse([1,1,1,1,1,1,2,2, 2,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1, -1,-1,-1,-1,-1],5),
+    fse([1,4,3,2,2,2,2,2, 2,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1,
+      1,1,1,1,1,1,1,1, 1,1,1,1,1,1,-1,-1, -1,-1,-1,-1,-1],6)
+  ];
+  function lengths(start,zeros,extra){
+    const bits=[...Array(zeros).fill(0),...extra];
+    const base=bits.map(k=>{const x=start;start+=1<<k;return x});
+    return {bits,base};
+  }
+  const ll=lengths(0,16,[1,1,1,1,2,2,3,3,4,6,7,8,9,10,11,12,13,14,15,16]);
+  const ml=lengths(3,32,[1,1,1,1,2,2,3,3,4,4,5,7,8,9,10,11,12,13,14,15,16]);
+  function compressed(data,state){
+    const [lit,p]=decodeLiterals(data,state);
+    check(p<data.length);
+    let at=p, count=data[at++];
+    if(!count){check(at===data.length);return lit}
+    if(count===255){count=0x7f00+u(data,at,2);at+=2}
+    else if(count>=128)count=((count-128)<<8)+data[at++];
+    const flags=data[at++];
+    check(at<data.length && !(flags&3) && count*3+lit.length<=state.limit);
+    for(let i=0;i<3;i++){
+      const mode=(flags>>(6-2*i))&3,max=[35,31,52][i];
+      if(!mode)state.tt[i]=defaults[i];
+      if(mode===1){
+        const s=data[at++];check(s<=max);state.tt[i]={bits:0,table:[{base:0,k:0,s}]};
+      }
+      if(mode===2){
+        const [table,len]=readFSE(data.subarray(at),i===1?8:9,max);
+        state.tt[i]=table;at+=len;
+      }
+      check(state.tt[i]);
+    }
+    const b=new Back(data.subarray(at));
+    const [literals,offsets,matches]=state.tt;
+    let ls=b.read(literals.bits),os=b.read(offsets.bits),ms=b.read(matches.bits);
+    const rep=state.rep,h=state.history;
+    const out=new Uint8Array(state.limit);
+    let q=0,x=0;
+    for(let i=0;i<count;i++){
+      const L=literals.table[ls],O=offsets.table[os],M=matches.table[ms];
+      const oc=2**O.s+b.read(O.s);
+      const match=ml.base[M.s]+b.read(ml.bits[M.s]);
+      const run=ll.base[L.s]+b.read(ll.bits[L.s]);
+      if(i+1<count){
+        ls=L.base+b.read(L.k);ms=M.base+b.read(M.k);os=O.base+b.read(O.k);
+      }
+      let off;
+      if(oc>3)off=oc-3;
+      else {
+        const idx=oc-(run?1:0);
+        off=idx===3?rep[0]-1:rep[idx];
+      }
+      if(oc>3||oc+(run?0:1)>1){
+        if(oc>3||oc+(run?0:1)>2)rep[2]=rep[1];
+        rep[1]=rep[0];rep[0]=off;
+      }
+      check(off>0 && off<=h.length && q+run<=lit.length && x+run+match<=out.length);
+      out.set(lit.subarray(q,q+run),x);q+=run;x+=run;
+      check(off<=state.total+x);
+      const end=x+match;
+      while(x<end&&x<off){out[x]=h[(state.total+x-off)%h.length];x++}
+      while(x<end){out[x]=out[x-off];x++}
+    }
+    check(b.pos===0 && x+lit.length-q<=out.length);
+    out.set(lit.subarray(q),x);
+    return out.subarray(0,x+lit.length-q);
+  }
+
+  // Optional frame checksum is the low 32 bits of XXH64 over decompressed bytes.
+  const P1=11400714785074694791n,P2=14029467366897019727n,P3=1609587929392839161n;
+  const P4=9650029242287828579n,P5=2870177450012600261n,MASK=(1n<<64n)-1n;
+  const rot=(x,n)=>((x<<n)|(x>>(64n-n)))&MASK;
+  const mix=(a,v)=>rot((a+v*P2)&MASK,31n)*P1&MASK;
+  const view=a=>new DataView(a.buffer,a.byteOffset,a.byteLength);
+  class Checksum {
+    constructor(){
+      this.v=[(P1+P2)&MASK,P2,0n,(-P1)&MASK];
+      this.tail=new Uint8Array(32);
+      this.n=0;
+    }
+    stripe(v,i){
+      for(let k=0;k<4;k++)this.v[k]=mix(this.v[k],v.getBigUint64(i+k*8,true));
+    }
+    add(data){
+      let i=0;
+      if(this.n){
+        i=Math.min(data.length,32-this.n);
+        this.tail.set(data.subarray(0,i),this.n);this.n+=i;
+        if(this.n<32)return;
+        this.stripe(view(this.tail),0);this.n=0;
+      }
+      const dv=view(data);
+      for(;i+32<=data.length;i+=32)this.stripe(dv,i);
+      this.n=data.length-i;this.tail.set(data.subarray(i));
+    }
+    value(total){
+      let h=P5;
+      if(total>=32){
+        const [a,b,c,d]=this.v;
+        h=(rot(a,1n)+rot(b,7n)+rot(c,12n)+rot(d,18n))&MASK;
+        for(const x of this.v)h=((h^mix(0n,x))*P1+P4)&MASK;
+      }
+      h=(h+BigInt(total))&MASK;
+      const v=view(this.tail);
+      let i=0;
+      for(;i+8<=this.n;i+=8){
+        h=(rot(h^mix(0n,v.getBigUint64(i,true)),27n)*P1+P4)&MASK;
+      }
+      if(i+4<=this.n){
+        h=(rot(h^(BigInt(v.getUint32(i,true))*P1&MASK),23n)*P2+P3)&MASK;
+        i+=4;
+      }
+      for(;i<this.n;i++)h=rot(h^(BigInt(this.tail[i])*P5&MASK),11n)*P1&MASK;
+      h=(h^(h>>33n))*P2&MASK;
+      h=(h^(h>>29n))*P3&MASK;
+      return Number((h^(h>>32n))&0xffffffffn);
+    }
+  }
+
+  async function* decode(source){
+    const it=source[Symbol.asyncIterator]?.()||source[Symbol.iterator]();
+    let buf=new Uint8Array(0),idx=0;
+    async function take(n,eof=false){
+      if(idx+n<=buf.length){
+        idx+=n;return buf.subarray(idx-n,idx);
+      }
+      const out=new Uint8Array(n);
+      let k=0;
+      while(k<n){
+        while(idx===buf.length){
+          const r=await it.next();
+          if(r.done){
+            if(eof&&!k)return null;
+            fail('文件已截断。');
+          }
+          check(r.value instanceof Uint8Array,'应传入字节块。');
+          buf=r.value;idx=0;
+        }
+        const m=Math.min(n-k,buf.length-idx);
+        out.set(buf.subarray(idx,idx+m),k);idx+=m;k+=m;
+      }
+      return out;
+    }
+    const number=async n=>u(await take(n),0,n);
+    let frames=0;
+    try{
+      for(;;){
+        const head=await take(4,true);
+        if(!head){check(frames>0,'没有找到数据帧。');return}
+        const magic=u(head,0,4);
+        if(magic>=0x184d2a50&&magic<=0x184d2a5f){
+          let n=await number(4);
+          while(n){const k=Math.min(MAX_BLOCK,n);await take(k);n-=k}
+          continue;
+        }
+        check(magic===0xfd2fb528,'文件标识错误。');
+        const desc=await number(1),single=desc&32;
+        check(!(desc&8),'不支持此格式版本。');
+        let window;
+        if(!single){
+          const wd=await number(1);
+          window=2**(10+(wd>>>3))*(1+(wd&7)/8);
+        }
+        const dict=await number([0,1,2,4][desc&3]);
+        check(!dict,'请先用原字典在本地解压。');
+        const len=desc>=64?1<<(desc>>>6):single?1:0;
+        const size=len?(await number(len))+(len===2?256:0):null;
+        if(single)window=size;
+        check(window<=MAX_WINDOW,'该帧窗口超过 128 MiB，请使用本地命令行。');
+        const history=new Uint8Array(Math.min(window,size??window));
+        const state={total:0,history,rep:[1,4,8],tt:[],limit:Math.min(window,MAX_BLOCK)};
+        const checksum=desc&4?new Checksum():null;
+        let last;
+        do{
+          const bh=await number(3),type=(bh>>1)&3,n=bh>>>3;
+          last=bh&1;
+          check(type!==3&&n<=state.limit);
+          const data=await take(type===1?1:n);
+          const out=type===0?data:type===1?new Uint8Array(n).fill(data[0]):compressed(data,state);
+          check(out.length<=history.length&& (size===null||state.total+out.length<=size));
+          if(out.length){
+            const pos=state.total%history.length,first=Math.min(out.length,history.length-pos);
+            history.set(out.subarray(0,first),pos);
+            if(first<out.length)history.set(out.subarray(first));
+            state.total+=out.length;
+            if(checksum)checksum.add(out);
+            yield out;
+          }
+        }while(!last);
+        check(size===null||size===state.total,'解压长度有误。');
+        if(checksum)check(await number(4)===checksum.value(state.total),'内容校验失败。');
+        frames++;
+      }
+    }finally{await it.return?.()}
+  }
+  globalThis.TDZstd={decode};
+})();
+
+(() => {
+  'use strict';
+  const allowed = /\.(?:jsonl|ndjson)(?:\.(?:zst|zstd|gz|gzip))?$/i;
+  async function* chunks(file,progress,check){
+    const block=1024*1024;
+    for(let i=0;i<file.size;i+=block){
+      check();
+      const b=new Uint8Array(await file.slice(i,i+block).arrayBuffer());
+      if(b.length!==Math.min(block,file.size-i))throw Error('文件读取不完整');
+      await progress(b.length);
+      yield b;
+    }
+  }
+  async function* gzip(input){
+    if(typeof DecompressionStream==='undefined')throw Error('请使用支持 gzip 的现代浏览器。');
+    const it=input[Symbol.asyncIterator]();
+    const stream=new ReadableStream({
+      async pull(controller){const p=await it.next();if(p.done)controller.close();else controller.enqueue(p.value)},
+      cancel(){return it.return?.()}
+    }).pipeThrough(new DecompressionStream('gzip'));
+    const r=stream.getReader();
+    try{for(;;){const {value,done}=await r.read();if(done)break;yield value}}
+    finally{await r.cancel().catch(()=>{});r.releaseLock()}
+  }
+  async function load(list,check=()=>{},progress=()=>{}){
+    const files=list.filter(f=>allowed.test(f.name));
+    if(!files.length)throw Error('请选择 .jsonl 或 .ndjson，会话日志也可以用 Zstandard 或 gzip 压缩。');
+    const size=files.reduce((s,f)=>s+f.size,0);
+    const parser=TDParser.create({detail:true});
+    const io={files:files.length,compressed:0,bytes:size,expanded:0,biggest:0,oversizedIgnored:0,maxLineBytes:0};
+    let samples=0,done=0,last=0;
+    for(const [i,f] of files.entries()){
+      check();parser.startFile();
+      const compressed=/\.(zst|zstd|gz|gzip)$/i.exec(f.name)?.[1]?.toLowerCase();
+      const input=chunks(f,async n=>{
+        done+=n;
+        if(performance.now()-last>70||done===size){
+          progress(i+1,files.length,done,size);
+          await new Promise(r=>setTimeout(r,0));last=performance.now();check();
+        }
+      },check);
+      try{
+        const stream=!compressed?input:compressed.startsWith('z')?TDZstd.decode(input):gzip(input);
+        const stat=await TDReader.read(stream,parser,{check});
+        if(stat.example)samples++;
+        io.compressed+=Number(!!compressed);
+        io.biggest=Math.max(f.size,io.biggest);io.expanded+=stat.bytes;
+        io.oversizedIgnored+=stat.oversizedIgnored;io.maxLineBytes=Math.max(io.maxLineBytes,stat.maxLineBytes);
+      }catch(e){
+        check();
+        throw Error('第 '+(i+1)+' 个文件读取失败。'+(compressed?'请核对压缩格式、完整性和解码窗口。':'请检查本地文件权限。')+' 已保留上一批结果。');
+      }
+    }
+    check();
+    if(samples&&samples!==files.length)throw Error('请分开导入示例和其他日志。');
+    return {parsed:parser.finish(),io,samples,skipped:list.length-files.length};
+  }
+  globalThis.TDBrowser={load};
+})();
+
+(() => {
+  'use strict';
+  const HOUR=3600000, DAY=24*HOUR;
+  const names={fresh:'新增输入',read:'缓存读取',write:'缓存写入',output:'输出',total:'总用量'};
+  const keys=Object.keys(names);
+  const count=(r,k)=> k==='fresh'?r.input+r.write:k==='total'?r.input+r.write+r.read+r.output:r[k];
+  const blank=()=>({n:0,input:0,write:0,read:0,output:0,agents:0,reviews:0});
+  function plus(t,r,group=false){
+    t.n+=group?r.n:1;
+    t.agents+=group?r.agents:Number(r.role==='subagent'||(!r.role&&r.agent));
+    t.reviews+=group?r.reviews:Number(r.role==='review');
+    for (const k of ['input','read','write','output']) {
+      t[k]+=r[k];
+      if (!Number.isSafeInteger(t[k])||t[k]<0) throw Error('用量数字超出安全范围，请检查日志。');
+    }
+    if (!Number.isSafeInteger(count(t,'total'))) throw Error('用量合计超出安全范围。');
+  }
+  const ratio=(a,b)=>b?a/b:null;
+  const pct=(a,b)=>a?(b-a)/a:null;
+  const hit=t=>ratio(t.read,t.input+t.write+t.read);
+  const versionOk=v=>typeof v==='string'&&/^\d{1,4}\.\d{1,4}(?:\.\d{1,4})?$/.test(v);
+  const iso=t=>new Date(t).toISOString().slice(0,16);
+  function defaults(rows){
+    const versions=new Map();
+    let lo=Infinity,hi=-Infinity;
+    for(const r of rows){
+      if (versionOk(r.version)) versions.set(r.version,Math.min(versions.get(r.version)??Infinity,r.time));
+      lo=Math.min(lo,r.time);hi=Math.max(hi,r.time);
+    }
+    const list=[...versions.keys()].sort((x,y)=>versions.get(x)-versions.get(y));
+    const len=hi-lo;
+    const mid=lo+len/2;
+    const center=Math.max(Math.floor(lo/60000)*60000+60000, Math.floor(mid/60000)*60000);
+    let pivot=center, hours=720;
+    if(len>=60*DAY) pivot=(Math.floor(hi/DAY)-29)*DAY;
+    else for(const h of [1,5,24,72,168,336,360,720]){
+      const whole=Math.round(mid/DAY)*DAY;
+      const valid=p=>lo<p&&p<=hi&&p-h*HOUR<=lo&&hi<p+h*HOUR;
+      if(h>=24&&valid(whole)){pivot=whole;hours=h;break}
+      if(valid(center)){hours=h;break}
+    }
+    if(len<60000&&center>hi){hours=1;pivot=Math.floor(lo/60000)*60000}
+    return {list,mode:list.length>1?'version':'time',a:list.at(-2),b:list.at(-1),pivot,hours};
+  }
+  function select(r,c){
+    if(c.mode==='version') return r.version===c.a?'a':r.version===c.b?'b':null;
+    const d=r.time-c.pivot;
+    return d< -c.hours*HOUR||d>=c.hours*HOUR?null:d<0?'a':'b';
+  }
+  function compare(rows,c){
+    const groups=new Map(), a=blank(), b=blank(), events=[];
+    if(c.mode==='version'&&c.a===c.b)throw Error('请选两个不同的版本。');
+    if(c.mode==='time'&&(!Number.isFinite(c.pivot)||!c.hours))throw Error('请设置分界时间。');
+    for(const r of rows){
+      const side=select(r,c);
+      if(!side)continue;
+      const key=JSON.stringify([r.project,r.model,r.role??r.agent]);
+      if(!groups.has(key))groups.set(key,{project:r.project,model:r.model,agent:r.agent,role:r.role,a:blank(),b:blank()});
+      plus(groups.get(key)[side],r);
+      plus(side==='a'?a:b,r);
+      events.push({side,r});
+    }
+    const list=[...groups.values()];
+    let matched=0, covered=0, base=0;
+    const within=Object.fromEntries(keys.map(k=>[k,0]));
+    for(const g of list){
+      g.match=Boolean(g.a.n&&g.b.n&&g.model&&g.project&&g.model!=='未知'&&g.project!=='未知');
+      if(!g.match)continue;
+      matched++; covered+=g.b.n; base+=g.a.n;
+      for(const k of keys)within[k]+=count(g.b,k)-g.b.n*count(g.a,k)/g.a.n;
+    }
+    return {a,b,matched,covered,base,within,groups:list,events};
+  }
+  // Use A as the reference. Residual includes new, disappeared and unidentifiable groups.
+  function explain(s,k){
+    const x=count(s.a,k), y=count(s.b,k), both=!!(s.a.n&&s.b.n);
+    const change=both?y-x:null;
+    const volume=both?Math.round((s.b.n-s.a.n)*x/s.a.n):null;
+    const unit=both&&s.covered?Math.round(s.within[k]):null;
+    const mix=both?change-volume-(unit||0):null;
+    return {x,y,change,volume,unit,mix,coverage:ratio(s.covered,s.b.n)};
+  }
+  function bins(s,k){
+    if(!s.events.length)return [];
+    let lo=Infinity,hi=-Infinity;
+    for(const {r} of s.events){lo=Math.min(lo,r.time);hi=Math.max(hi,r.time)}
+    const stride=hi-lo<2*HOUR?5*60000:hi-lo<2*DAY?HOUR:Math.max(1,Math.ceil((hi-lo)/(30*DAY)))*DAY;
+    const start=Math.floor(lo/stride)*stride;
+    const slots=Array.from({length:Math.floor((hi-start)/stride)+1},(_,i)=>({time:start+i*stride,stride,a:0,b:0,n:0}));
+    for(const {side,r} of s.events){const t=slots[Math.floor((r.time-start)/stride)];t[side]+=count(r,k);t.n++}
+    return slots;
+  }
+  function scope(provider,c,demo){
+    if(!['Claude Code','Codex'].includes(provider)||typeof demo!=='boolean')throw Error('未知数据源');
+    const review=provider==='Codex'?{includeAudit:c.includeAudit===true}:{};
+    if(c.mode==='version'&&versionOk(c.a)&&versionOk(c.b)&&c.a!==c.b)return {provider,demo,...review,mode:c.mode,a:c.a,b:c.b};
+    if(c.mode==='time'&&Number.isSafeInteger(c.pivot)&&c.pivot>0&&c.pivot<32503680000000&&[1,5,24,72,168,336,360,720].includes(c.hours))
+      return {provider,demo,...review,mode:c.mode,pivot:c.pivot,hours:c.hours};
+    throw Error('请使用标准版本号或选择按时间对比。');
+  }
+  function labels(c){
+    const fmt=t=>iso(t).replace('T',' ');
+    return c.mode==='version'?[c.a,c.b]:[fmt(c.pivot-c.hours*HOUR)+' → '+fmt(c.pivot),fmt(c.pivot)+' → '+fmt(c.pivot+c.hours*HOUR)];
+  }
+  const check=(v,limit=1e13)=>{if(!Number.isSafeInteger(v)||v<0||v>limit)throw Error('汇总数字无效');return v};
+  function compact(t){
+    const z=blank();
+    for(const key in z)z[key]=check(t[key]);
+    if(!z.n||z.agents+z.reviews>z.n||count(z,'total')<1)throw Error('需要两侧均有用量的汇总');
+    return z;
+  }
+  // Allowlist fields at BOTH boundaries. Never serialize originals, row labels or open text.
+  function pack(c,s){
+    const cfg=scope(c.provider,c,c.demo), a=compact(s.a),b=compact(s.b);
+    if((a.reviews||b.reviews)&&!cfg.includeAudit)throw Error('自动审核统计与汇总设置不一致。');
+    const covered=check(s.covered,b.n),base=check(s.base,a.n),matched=check(s.matched,Math.min(covered,base));
+    if((!matched&&(covered||base)))throw Error('匹配数异常');
+    const within={};
+    for(const k of keys){
+      const d=s.within[k];
+      if(!Number.isFinite(d)||(!matched&&d!==0)||Math.abs(d)>1e15||d>count(b,k)+0.001||d< -count(a,k)*covered-0.001)throw Error('分组数据异常');
+      within[k]=Number(d.toFixed(6));
+    }
+    if(Math.abs(within.fresh+within.read+within.output-within.total)>0.01)throw Error('汇总不一致');
+    return {format:'TraceDelta/1',cfg,a,b,covered,base,matched,within};
+  }
+  function merge(files){
+    if(!files.length)throw Error('请选择汇总文件。');
+    const a=blank(),b=blank(),within=Object.fromEntries(keys.map(k=>[k,0])),seen=new Set(),items=[];
+    let cfg,matched=0,covered=0,base=0;
+    for(const f of files){
+      if(f?.format==='TraceDelta/1' && f.a && f.a.reviews===undefined)throw Error('旧版团队文件没有独立审核统计。请在 1.1 重新导出。');
+      if(f?.format!=='TraceDelta/1'||!f.cfg)throw Error('需要 TraceDelta 导出的 JSON 汇总文件。');
+      if(f.cfg.provider==='Codex'&&typeof f.cfg.includeAudit!=='boolean')throw Error('请在 1.1 重新导出带自动审核设置的汇总。');
+      const s=pack(f.cfg,f);
+      if(cfg?.provider==='Codex'&&s.cfg.provider==='Codex'&&cfg.includeAudit!==s.cfg.includeAudit)throw Error('自动审核设置不同，请统一后重新导出。');
+      if(cfg&&JSON.stringify(cfg)!==JSON.stringify(s.cfg))throw Error('请只合并同一工具、同一对比范围的汇总。示例和真实数据须分开。');
+      cfg=s.cfg;
+      const key=JSON.stringify(s);
+      if(seen.has(key))continue;
+      seen.add(key);items.push(s);
+      plus(a,s.a,true);plus(b,s.b,true);
+      for(const k of keys)within[k]+=s.within[k];
+      matched+=s.matched;covered+=s.covered;base+=s.base;
+    }
+    return {cfg,a,b,covered,base,matched,within,items,skipped:files.length-items.length};
+  }
+  function report(c,s){
+    const cfg=scope(c.provider,c,c.demo), [x,y]=labels(cfg);
+    const records=s.items?('团队汇总 · '+s.items.length+' 份，已排除 '+s.skipped+' 份相同汇总'):'个人复盘';
+    const out=['# TraceDelta · '+cfg.provider+' · '+records,
+      cfg.demo?'> 示例 · 全部为虚构日志。':' ',
+      '按'+(cfg.mode==='version'?'版本比较，所选版本的记录跨度可能不同。':'时间比较，UTC，包含起点、不含终点。'),
+      ...(cfg.provider==='Codex'?[cfg.includeAudit?'包含自动审核。':'不含自动审核。']:[]),
+      '- A 基准 '+x,'- B 对照 '+y,'',
+      '| 观测项 | A | B | B − A |','|---|---:|---:|---:|'];
+    const row=(n,u,v)=>'| '+[n,u,v,v-u].join(' | ')+' |';
+    out.push(row('记录数',s.a.n,s.b.n),row('其中工作子代理',s.a.agents,s.b.agents),row('其中自动审核',s.a.reviews,s.b.reviews));
+    const show=keys.filter(k=>cfg.provider!=='Codex'||k!=='write');
+    for(const k of show)out.push(row(names[k],count(s.a,k),count(s.b,k)));
+    out.push('','## 总差值拆解（token）','','| 指标 | 记录数变化 | 同组单次变化 | 组合及未匹配 |','|---|---:|---:|---:|');
+    for(const k of show){
+      const z=explain(s,k);
+      out.push('| '+[names[k],z.volume,z.unit??'不可比',z.mix].join(' | ')+' |');
+    }
+    out.push('','按项目目录、模型、代理角色匹配。'+s.matched+' 组。A 覆盖 '+s.base+'/'+s.a.n+'，B 覆盖 '+s.covered+'/'+s.b.n+'。'+(s.items?'各份文件独立匹配，再合计。':''),
+      '以 A 的全局均值计算记录数变化。用 B 的各组记录数加权同组均值差，剩余归入组合及未匹配。仅作描述，不代表版本因果。','',
+      (cfg.provider==='Codex'?'新增输入 = 输入减缓存读取。Codex 未单列缓存写入，旧版累计差可能涵盖多次调用。':'新增输入 = 普通输入 + 缓存写入。')+'总用量 = 新增输入 + 缓存读取 + 输出。缺失的日志未计入。各类型定价可能不同。','',
+      '以上为所选本地记录，无法据此计算订阅扣减或真实账单。若提交支持工单，请服务方核对相应窗口、重置与额外用量。');
+    return out.join('\n');
+  }
+  globalThis.TD={HOUR,DAY,names,keys,count,ratio,pct,hit,defaults,iso,compare,explain,bins,scope,labels,pack,merge,report};
+})();
+
+// Completely local. Only numeric aggregates and a fixed vocabulary leave this module.
+(() => {
+  'use strict';
+  const DAY=86400000,HOUR=3600000, zone=8*HOUR;
+  const date=t=>new Date(t+zone).toISOString().slice(0,10);
+  const group=(xs,fn)=>{
+    const m=new Map();
+    for(const x of xs){const k=fn(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
+    return [...m.entries()];
+  };
+  const sum=(a,k)=>a.reduce((s,r)=>s+(r[k]||0),0);
+  function stats(v){
+    const s={n:v.length,fresh:sum(v,'input')+sum(v,'write'),read:sum(v,'read'),out:sum(v,'output')};
+    if(!Number.isSafeInteger(s.fresh+s.read+s.out))throw Error('合计超出安全数值范围');
+    return s;
+  }
+  const work=r=>r.role!=='review', sub=r=>r.role==='subagent';
+  function roles(v){return [stats(v.filter(x=>x.role==='main')),stats(v.filter(sub)),stats(v.filter(x=>!work(x)))]}
+  const effort=x=>['low','medium','high','xhigh','ultra','minimal','none','max'].includes(x.effort)?x.effort:'其他或未知';
+  function windows(points,minutes){
+    const groups=[];
+    for(const q of points.filter(q=>q.minutes===minutes).sort((a,b)=>a.reset-b.reset)){
+      // Bucket only near-identical reset times. Never add percentages across resets.
+      if(!groups.length||q.reset-groups.at(-1)[0].reset>120000)groups.push([]);
+      groups.at(-1).push(q);
+    }
+    return groups.map(g=>{
+      g.sort((a,b)=>a.time-b.time);
+      return {start:g[0].time,end:g.at(-1).time,first:g[0].used,last:g.at(-1).used,
+        max:g.reduce((m,r)=>Math.max(m,r.used),0),count:g.length,hit:g.find(r=>r.used>=100)?.time||0};
+    }).sort((a,b)=>a.start-b.start);
+  }
+  function report(parsed,end,io={},demo=false){
+    const start=end-30*DAY, inside=r=>r.time>=start&&r.time<end;
+    const all=parsed.rows.filter(r=>r.provider==='Codex').sort((x,y)=>x.time-y.time);
+    const rows=all.filter(inside), jobs=rows.filter(work);
+    if(!jobs.length)throw Error('窗口内没有可分析的 Codex 工作记录，请调整截止时间或文件范围。');
+    const points=(parsed.limits||[]).filter(inside);
+    const week=windows(points,10080),five=windows(points,300);
+    const prev=new Map(),gaps=[],bursts=[];
+    for(const x of all){
+      if(!work(x)||x.time>=end||x.session==='未知')continue;
+      const p=prev.get(x.session);
+      prev.set(x.session,x.time);
+      if(x.time<start||!p||x.time-p<4*HOUR)continue;
+      gaps.push(x);if(x.input>=50000)bursts.push(x);
+    }
+    const daily=[];
+    for(let t=Math.floor((start+zone)/DAY)*DAY-zone;t<end;t+=DAY){
+      const dayRows=rows.filter(x=>x.time>=t&&x.time<t+DAY);
+      daily.push({day:date(t),partial:t<start||t+DAY>end,roles:roles(dayRows),work:stats(dayRows.filter(work))});
+    }
+    const units=group(jobs.filter(r=>r.root),r=>r.root).map(([,a])=>{
+      const z={start:a[0].time,end:a.at(-1).time,work:stats(a),sub:stats(a.filter(sub))};
+      z.effort=group(a,effort).sort((a,b)=>b[1].length-a[1].length)[0][0];
+      return z;
+    }).sort((a,b)=>b.work.n-a.work.n);
+    const top=units.slice(0,10);
+    for(const v of top){
+      const b=points.filter(x=>x.minutes===10080&&x.time>=v.start-2000&&x.time<=v.end+5000);
+      const g=windows(b,10080);
+      if(g.length===1&&g[0].count>=2&&g[0].last>=g[0].first)v.meter=[g[0].first,g[0].last];
+      v.concurrent=jobs.filter(x=>x.time>=v.start&&x.time<=v.end).length;
+    }
+    const totals=stats(jobs);
+    const heavy=units.filter(u=>u.work.n>=100);
+    const previous=stats(jobs.filter(x=>x.time<end-15*DAY)), recent=stats(jobs.filter(x=>x.time>=end-15*DAY));
+    const s=parsed.stats, fields=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,Number.isSafeInteger(obj[k])?obj[k]:0]));
+    return {start,end,demo:demo===true,daily,week,five,top,previous,recent,
+      recent7:stats(jobs.filter(r=>r.time>=end-7*DAY)),work:totals,all:stats(rows),roles:roles(rows),
+      gaps:stats(gaps),bursts:stats(bursts),threads:new Set(jobs.filter(x=>x.session!=='未知').map(x=>x.session)).size,
+      roots:units.length,mapped:sum(units.map(x=>x.work),'n'),heavy:heavy.length,heavyCalls:sum(heavy.map(x=>x.work),'n'),
+      efforts:group(jobs,effort).map(([key,a])=>({key,...stats(a)})).sort((a,b)=>b.n-a.n),
+      io:fields(io,['files','compressed','bytes','expanded','biggest','archived','oversizedIgnored','maxLineBytes']),
+      parser:fields(s,['lines','invalid','oversized','inheritedHeaders','inheritedRows','duplicates','shadowed','resets'])};
+  }
+  globalThis.TDInsights={report,windows};
+})();
+
+(() => {
+  globalThis.TDTemplate=(html,css,script,data)=>html
+    .replace('/*THEME*/',()=>css)
+    .replace('/*PAYLOAD*/',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
+    .replace('/*RENDER*/',()=>script);
+})();
+
+// Synthetic fixtures only. No prompts, local files, or account data are read.
+(() => {
+  'use strict';
+  globalThis.TDDemo = () => {
+    const main = [], children = [], codex = [];
+    const claudeCalls = [14, 18, 16, 20, 15, 17, 12, 17, 22, 19, 27, 18, 23, 14];
+    const codexCalls = [16, 12, 20, 18, 14, 17, 15, 18, 13, 22, 28, 16, 24, 19];
+    const projects = ['atlas', 'ember', 'orbit'];
+    let seed = 971;
+    const rand = n => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) % n);
+
+    for (let day = 0; day < 14; day++) {
+      const later = day >= 7;
+      const peak = day === 10;
+      const time = minute => new Date(Date.UTC(2026, 11, day + 1, 8, minute)).toISOString();
+      const path = offset => '/demo/' + projects[(day % 7 + offset) % 3];
+      const sessionId = 'sample-claude-' + day;
+
+      for (let i = 0; i < claudeCalls[day]; i++) {
+        const child = i % (peak ? 2 : later ? 3 : 5) === 1;
+        const key = day + '-' + i;
+        const usage = {
+          input_tokens: 250 + rand(500) + (later ? 180 : 0) + (child ? 160 : 0),
+          cache_creation_input_tokens: i % 4 === 3 ? 0 :
+            120 + rand(540) + (later ? 370 : 0) + (child ? (peak ? 3700 : 850) : 0),
+          cache_read_input_tokens: 4200 + rand(11200) + (child ? 2300 : 0),
+          output_tokens: 110 + rand(850)
+        };
+        const row = {
+          type: 'assistant', timestamp: time(i * 8 + 1), cwd: path(0), sessionId,
+          version: later ? '2.1.101' : '2.1.100', isSidechain: child,
+          ...(child ? {agentId: 'sample-sub-' + day + '-' + (i % 3)} : {}),
+          requestId: 'req_demo_' + key,
+          message: {
+            id: 'msg_demo_' + key, role: 'assistant', type: 'message',
+            model: child ? 'claude-sonnet-4-6' : 'claude-opus-4-6', usage
+          }
+        };
+        (child ? children : main).push(row);
+        if (i === 2 && day % 4 === 0) main.push(row);
+      }
+
+      const cwd = path(1);
+      const model = 'gpt-5.4';
+      codex.push({type: 'session_meta', timestamp: time(0), payload: {
+        id: 'sample-codex-' + day, cwd, source: 'cli', cli_version: later ? '0.172.0' : '0.171.0'
+      }});
+      const totals = {};
+      for (let i = 0; i < codexCalls[day]; i++) {
+        codex.push({type: 'turn_context', timestamp: time(i * 8 + 2), payload: {model, cwd}});
+        // Codex includes cached input in input_tokens and reasoning in output_tokens.
+        const cached = 4096 + 128 * rand(100);
+        const input = cached + 330 + rand(660) + (later ? 310 : 0) + (peak ? 650 : 0);
+        const output = 200 + rand(880);
+        const usage = {
+          input_tokens: input, cached_input_tokens: cached,
+          output_tokens: output, reasoning_output_tokens: rand(output),
+          total_tokens: input + output
+        };
+        for (const k in usage) totals[k] = (totals[k] || 0) + usage[k];
+        codex.push({type: 'event_msg', timestamp: time(i * 8 + 4), payload: {
+          type: 'token_count', info: {last_token_usage: usage, total_token_usage: {...totals}}
+        }});
+      }
+    }
+    const lines = rows => rows.map(row => JSON.stringify(row)).join('\n') + '\n';
+    return {
+      'claude-main.jsonl': lines(main),
+      'claude-subagents.jsonl': lines(children),
+      'codex-cli.jsonl': lines(codex)
+    };
+  };
+})();
+
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:1});
+  const signed=n=>n==null?'—':(n>0?'+':'')+fmt(n);
+  const percent=n=>n==null?'—':fmt(n*100)+'%';
+  const tiny=n=>n>=1e9?fmt(n/1e9)+'B':n>=1e6?fmt(n/1e6)+'M':n>=1e3?fmt(n/1e3)+'k':fmt(n);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon=(k)=>{
+    const paths={
+      upload:'M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5',
+      export:'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
+      arrow:'M4 12h16m-6-6 6 6-6 6',
+      help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8c-1 .5-1 1-1 2M12 17h.01',
+      lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
+      stack:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+      call:'M3 12h4l3-8 4 16 3-8h4',
+      avg:'M4 20V9M10 20V4M16 20v-8M22 20V7',
+      cache:'M4 10a8 8 0 1 1 1 7M4 4v6h6M12 8v4l3 2'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+  };
+  document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
+  let data=null,team=null,tab='personal',cfg,summary,metric='fresh',configs={},provider='',allGroups=false,busy=false;
+  const metricOptions=()=>TD.keys.filter(k=>cfg.provider!=='Codex'||k!=='write').map(k=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+TD.names[k]+'</option>').join('');
+  const set=(id,fn)=>{$(id).onclick=fn};
+  const msg=t=>{$('message').hidden=!t;$('message').textContent=t};
+  function modal(title,body){
+    $('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;
+    if(!$('modal').open)$('modal').showModal();
+  }
+  set('close',()=>$('modal').close());
+  function help(){
+    modal('用量复盘怎么读', `<h3>1　选对日志</h3>
+    <p>在导入窗口选择一个或多个JSONL（可选 gzip 或 Zstd 压缩），尽量同时选上主会话和子代理。macOS 文件选择器可按 ⌘⇧G 跳到 <code>~/.claude/projects</code> 或 <code>~/.codex/sessions</code>。仅选会话目录，不要选择整个用户目录。支持 .jsonl、.ndjson 及其 .zst、.zstd、.gz、.gzip 压缩文件。逐块解压，不会在磁盘生成日志副本。</p>
+    <h3>2　设置基准 A 和对照 B</h3>
+    <p>按版本会使用这两版的全部已导入记录，持续时间可能不同。按时间会在 UTC 分界点前后取同等时长，分界点归 B。空窗口代表缺少记录，换一个范围再比较。</p>
+    <h3>3　区分工作量和单次变化</h3>
+    <p>新增输入指普通输入加缓存写入。总用量还包含缓存读取和输出。缓存读取占比 = 缓存读取 ÷ 全部输入。Codex 未单列缓存写入。每条可用记录视为一次调用，旧日志的累计差可能涵盖多次调用。</p>
+    <p>调用次数变化 = 次数差 × A 整体均值。同组单次变化 = 各匹配组的均值差 × 该组 B 次数后求和。其余差额包含组合变化和未匹配组。各项取整，余数归入最后一项。</p>
+    <p>同组要求项目目录、模型和主／子代理标记相同。缺少目录或模型的记录不参与匹配，缺少子代理标记则归入主会话。匹配并不保证任务完全相同，也不能证明服务商调整了扣费。</p>
+    <h3>4　30 天图报与隐私</h3><p>选择 Codex 后，30 天图报会下载独立 HTML，以本批最后一条用量或额度记录为终点回看 720 小时，按北京时间汇总。自动审核独立显示。命令行可指定截止时刻。只有覆盖两侧的对比才能导出团队文件。</p>
+    <p>日志只在本页内存中处理。界面显示本机目录末段和模型，导出只含范围和汇总数字。可识别的版本、时间和行为规模仍可能敏感。清空或关闭本页可释放本页数据。</p>`);
+  }
+  set('help',help);
+  function delta(a,b,pt=false){
+    if(a==null||b==null)return '';
+    const d=pt?(b-a)*100:TD.pct(a,b);
+    const cls=d==null||Math.abs(d)<0.000001?'neutral':(d>0)!==pt?'rise':'down';
+    const label=d==null?(b?'基准为 0':'持平'):signed(pt?d:d*100)+(pt?' 个百分点':'%');
+    return '<span class="pill '+cls+'">'+label+'</span>';
+  }
+  function statsTiles(s){
+    const {x,y}=TD.explain(s,metric);
+    const tile=(k,name,a,b,pt=false)=>{
+      const format=pt?percent:fmt;
+      return `<div class="kpi"><div class="kl"><i>${icon(k)}</i>${name}</div><div class="val"><strong class="big">${format(b)}</strong>${delta(a,b,pt)}</div><small>基准 A &nbsp; ${format(a)}</small></div>`;
+    };
+    return '<div class="kpis">'+tile('stack',TD.names[metric]+' · B',s.a.n?x:null,s.b.n?y:null)+tile('call','调用次数 · B',s.a.n||null,s.b.n||null)+tile('avg','每次调用 · B',TD.ratio(x,s.a.n),TD.ratio(y,s.b.n))+tile('cache','缓存读取占比 · B',TD.hit(s.a),TD.hit(s.b),true)+'</div>';
+  }
+  function chart(s){
+    const bins=TD.bins(s,metric);
+    const top=Math.max(1,...bins.map(t=>t.a+t.b));
+    const base=10**Math.floor(Math.log10(top/4));
+    const scale=Math.ceil(top/4/base)*base*4;
+    const stride=bins[0].stride;
+    const by=stride>=TD.DAY?(stride/TD.DAY===1?'天':stride/TD.DAY+' 天'):stride===TD.HOUR?'小时':'5 分钟';
+    const step=Math.ceil(bins.length/(innerWidth<600?5:14));
+    const cols=bins.map(({time,a,b,n},i)=>{
+      const date=TD.iso(time),tick=stride>=TD.DAY?date.slice(5,10).replace('-','/'):date.slice(11);
+      const label=date.replace('T',' ')+' UTC · '+n+' 次';
+      return `<div class="col ${i>=bins.length/2?'late':''}" tabindex="0" aria-label="${label} A ${a} B ${b}"><span class="bars">${b?'<em class="b" style="height:'+b/scale*100+'%"></em>':''}${a?'<em class="a" style="height:'+a/scale*100+'%"></em>':''}</span>${i%step?'':'<span class="tick">'+tick+'</span>'}<span class="tip">${label}<br>A &nbsp; ${fmt(a)}<br>B &nbsp; ${fmt(b)}</span></div>`;
+    }).join('');
+    const guides=[4,3,2,1,0].map(x=>'<div class="guide"><span>'+tiny(scale*x/4)+'</span></div>').join('');
+    const peak=bins.reduce((m,t)=>t.a+t.b>m.a+m.b?t:m);
+    const [a,b]=TD.labels(cfg);
+    return `<section class="panel"><div class="panelhead"><h2>用量趋势</h2><select id="metric" aria-label="分析指标">${metricOptions()}</select></div>
+      <div class="legend"><span><b class="dot a"></b>A　${a}</span><span><b class="dot b"></b>B　${b}</span><span class="spacer">token / ${by}</span></div>
+      <div class="chart"><div class="lines">${guides}</div><div class="columns">${cols}</div></div>
+      <div class="note">${top===1&&!peak.a&&!peak.b?'该指标未记录用量':('峰值区间始于 '+TD.iso(peak.time).replace('T',' ')+' UTC，合计 '+fmt(peak.a+peak.b)+' token')}。空白可能是日志缺失。</div>
+    </section>`;
+  }
+  function breakdown(s){
+    const z=TD.explain(s,metric);
+    const parts=[['调用次数变化',z.volume],['同组单次变化',z.unit],['组合及未匹配',z.mix]];
+    const largest=Math.max(1,...parts.map(x=>Math.abs(x[1])));
+    const bar=([name,value])=>`<div class="effect"><div class="row"><span>${name}</span><strong>${value==null?'不可比':signed(value)}</strong></div><div class="track"><b class="${value<0?'negative':''}" style="width:${Math.abs(value||0)/largest*100}%"></b></div></div>`;
+    const key=parts.slice().sort((a,b)=>(b[1]-a[1])*Math.sign(z.change))[0][0];
+    const weak=z.coverage<.5||s.base<5||s.covered<5;
+    const advice=!s.matched?'没有可匹配的组。请补充相同项目、模型和角色的日志。':weak?'匹配样本偏少。请扩大窗口后再判断。':z.change===0?'总量持平。各项增减可能相互抵消。':({
+      '调用次数变化':'调用次数影响最大。先核对两侧覆盖时长和并行任务数。',
+      '同组单次变化':s.items?'同组单次变化影响最大。建议成员分别核对高用量会话。':'同类调用的单次变化影响最大。点击下方项目查看高用量会话。',
+      '组合及未匹配':'组合及未匹配的影响最大。先核对新增项目、模型或子代理。'
+    })[key];
+    return `<section class="panel"><div class="panelhead"><h2>差异拆解</h2><button id="explain" class="detail">计算方法 ${icon('help')}</button></div>
+    <div class="row"><span class="difference">${signed(z.change)}</span><span class="muted">token　B − A</span></div>
+    <div class="effects">${parts.map(bar).join('')}</div>
+    <div class="insight ${weak?'warn':''}">B 侧 ${percent(z.coverage)} 的调用可匹配。<br>${advice}</div></section>`;
+  }
+  function table(s){
+    const arr=s.items?s.items.map((v,i)=>({...v,name:'汇总 '+String(i+1).padStart(2,'0'),match:v.covered>0})):s.groups;
+    const n=x=>TD.count(x,metric);
+    const order=arr.slice().sort((g,h)=>Math.abs(n(h.b)-n(h.a))-Math.abs(n(g.b)-n(g.a)));
+    const chosen=order.slice(0,allGroups?500:6);
+    const lines=chosen.map((g,i)=>{
+      const u=TD.ratio(n(g.a),g.a.n),v=TD.ratio(n(g.b),g.b.n);
+      const label=g.name?g.name+'<small>匹配 '+percent(TD.ratio(g.covered,g.b.n))+'</small>':('<bdi>'+esc(g.project.split(/[\\/]/).filter(Boolean).pop()||'未知')+'</bdi> · '+(g.role==='review'?'自动审核':g.agent?'子代理':'主会话')+'<small>'+esc(g.model)+'</small>');
+      return `<tr><td>${s.items?label:`<button class="group" data-row="${i}">${label}</button>`}</td><td>${fmt(g.a.n)} → ${fmt(g.b.n)}</td><td>${fmt(n(g.a))}</td><td>${fmt(n(g.b))}</td><td><b>${signed(n(g.b)-n(g.a))}</b></td><td>${fmt(u)} → ${fmt(v)}</td><td>${g.match?delta(u,v):'不可比'}</td></tr>`;
+    }).join('');
+    return `<section class="panel tableblock"><div class="panelhead"><h2>${s.items?'各份汇总':'项目与模型'} <small>　${order.length} ${s.items?'份':'组'}</small></h2><span class="muted">${TD.names[metric]} · 按总差值绝对值排序</span></div><div class="tbl"><table><thead><tr><th>${s.items?'按文件顺序编号':'目录末段 / 角色'}</th><th>调用 A → B</th><th>基准 A</th><th>对照 B</th><th>总差值</th><th>单次 A → B</th><th>单次变化</th></tr></thead><tbody>${lines}</tbody></table></div>
+      <div class="note">${order.length>6?'<button class="detail" id="more">'+(allGroups?'收起':'查看更多（最多 500 组）')+'</button>　':''}${s.items?'仅合并各自的统计值，不跨设备匹配。':'点击目录查看高用量会话。按完整目录、模型和角色分组。'} 只有一侧或缺少分组信息时，单次变化不可比。</div></section>`;
+  }
+  function inspect(index){
+    const s=summary;
+    const n=x=>TD.count(x,metric);
+    const g=s.groups.slice().sort((g,h)=>Math.abs(n(h.b)-n(h.a))-Math.abs(n(g.b)-n(g.a)))[index];
+    const sessions=new Map();
+    for(const {side,r} of s.events){
+      if(r.project!==g.project||r.model!==g.model||r.agent!==g.agent||r.role!==g.role)continue;
+      const k=JSON.stringify([side,r.session]);
+      if(!sessions.has(k))sessions.set(k,{side,id:r.session,time:r.time,n:0,value:0});
+      const t=sessions.get(k);
+      t.n++;t.time=Math.min(r.time,t.time);t.value+=n(r);
+    }
+    const top=[...sessions.values()].sort((t,u)=>u.value-t.value).slice(0,10);
+    const lines=top.map(t=>'<tr><td>'+t.side.toUpperCase()+' · '+TD.iso(t.time).replace('T',' ')+'<small>'+esc(t.id==='未知'?'未知会话，合并显示':t.id.slice(0,18))+'</small></td><td>'+t.n+'</td><td>'+fmt(t.value)+'</td></tr>').join('');
+    const cols=['fresh','read','output'];
+    if(cfg.provider==='Claude Code')cols.splice(1,0,'write');
+    const detail=cols.map(k=>'<tr><td>'+(k==='write'?'其中 · ':'')+TD.names[k]+'</td><td>'+fmt(TD.ratio(TD.count(g.a,k),g.a.n))+'</td><td>'+fmt(TD.ratio(TD.count(g.b,k),g.b.n))+'</td></tr>').join('');
+    const add=g.match?Math.round(n(g.b)-g.b.n*n(g.a)/g.a.n):null;
+    const hint=g.match?'按 B 的调用次数计算，单次用量变化对应 '+signed(add)+' token。':'缺少可比数据，无法拆出同组单次变化。';
+    modal('会话明细 · '+TD.names[metric],'<p class="path">'+esc(g.project)+'<br>'+esc(g.model)+' · '+(g.role==='review'?'自动审核':g.agent?'子代理':'主会话')+'</p><div class="insight">'+hint+'</div><h3>每次调用的平均用量</h3><div class="tbl"><table><thead><tr><th>类型</th><th>A</th><th>B</th></tr></thead><tbody>'+detail+'</tbody></table></div><h3>本组用量最高的会话 · 最多 10 条</h3><div class="tbl"><table><thead><tr><th>首条记录 UTC / ID 前缀</th><th>调用</th><th>token</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="note">ID 前缀和完整目录仅供本机定位，不写入报告。会话按 A、B 分开统计，缺少 ID 的记录在同侧合并。</p>');
+  }
+  function totals(s){
+    const metrics=TD.keys.filter(k=>cfg.provider!=='Codex'||k!=='write');
+    return `<section class="panel tableblock"><div class="panelhead"><h2>用量构成</h2><span class="muted">单位 · token</span></div><div class="tbl"><table><thead><tr><th>类型</th><th>基准 A</th><th>对照 B</th><th>差值</th></tr></thead><tbody>${metrics.map(k=>{const x=TD.count(s.a,k),y=TD.count(s.b,k);return '<tr><td>'+(k==='write'?'其中 · ':'')+TD.names[k]+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td><td>'+signed(y-x)+'</td></tr>'}).join('')}</tbody></table></div>
+    <p class="note">新增输入 = 普通输入 + 缓存写入。缓存写入已计入新增输入。总用量还包括缓存读取和输出。工作子代理 A / B 为 ${s.a.agents} / ${s.b.agents} 次，自动审核 ${s.a.reviews} / ${s.b.reviews} 次。</p></section>`;
+  }
+  function empty(title,body,button){
+    return `<div class="empty"><h2>${title}</h2><p>${body}</p><div class="row"><button class="btn primary" id="start">${button}</button></div></div>`;
+  }
+  function refresh(){
+    msg('');$('report').disabled=true;
+    const multi=tab==='team', source=multi?team:data;
+    $('personal').classList.toggle('active',!multi);$('team').classList.toggle('active',multi);
+    $('title').textContent=multi?'团队汇总':'用量复盘';
+    $('tag').hidden=!source;$('clear').hidden=!data&&!team;
+    $('example').hidden=multi||!!data?.builtin;
+    $('importLabel').textContent=multi?'导入汇总':'导入日志';
+    $('controls').hidden=multi||!data;
+    $('quality').hidden=multi||!data;
+    $('monthly').hidden=multi||!data||provider!=='Codex'||!data.by.Codex?.some(r=>r.role!=='review');
+    $('includeLabel').hidden=multi||!data||provider!=='Codex'||!data.by.Codex?.some(r=>r.role==='review');
+    if(!source){
+      $('status').textContent=multi?'合并多个设备的统计数字，原始日志留在各自电脑上。':'比较 Claude Code 或 Codex 在两段时间、两个版本下的用量。';
+      $('content').innerHTML=multi?empty('从个人复盘导出团队 JSON','成员各自在“用量复盘”选择同一工具和范围，点击“导出报告”下载团队 JSON。收齐后在这里一次选择多份汇总。','选择汇总文件'):empty('导入两段时间的会话日志','可以选择多个 JSONL 文件或一个会话目录（含 Zstd 或 gzip）。页面只在本机分析，关闭后不保存。','选择日志');
+      set('start',()=>$('import').click());summary=null;cfg=null;return;
+    }
+    try{
+      if(multi){summary=team;cfg=team.cfg}
+      else{
+        const rows=provider==='Codex'&&!$('includeAudit').checked?data.by[provider].filter(r=>r.role!=='review'):data.by[provider], c=configs[provider];
+        $('providers').innerHTML=Object.keys(data.by).map(k=>'<button class="'+(k===provider?'active':'')+'">'+k+'</button>').join('');
+        for(const b of $('providers').children)b.onclick=()=>{provider=b.textContent;allGroups=false;refresh()};
+        $('mode').value=c.mode;
+        $('mode').options[0].disabled=c.list.length<2;
+        $('times').hidden=c.mode!=='time';$('versions').hidden=c.mode!=='version';
+        for(const key of ['a','b']){
+          const select=$('v'+key);
+          select.innerHTML=c.list.map(v=>'<option>'+v+'</option>').join('');
+          select.value=c[key]||'';
+        }
+        $('pivot').value=TD.iso(c.pivot);$('hours').value=c.hours;
+        cfg=TD.scope(provider,{...c,includeAudit:$('includeAudit').checked},data.demo);
+        summary=TD.compare(rows,c);
+        const t=data.stats;
+        $('qualityLabel').textContent='解析详情　'+data.files+' 个文件（'+(data.io?.compressed||0)+' 份压缩） · '+fmt(t.lines)+' 行 · '+fmt(data.rows.length)+' 条有效用量 · '+fmt(t.duplicates)+' 条重复或重叠 · '+fmt(t.invalid-(data.io?.oversizedIgnored||0))+' 条异常';
+        $('qualityText').textContent='全批次共忽略 '+fmt(t.ignored)+' 行非用量等记录。另跳过 '+t.oversized+' 行超长记录，其中 '+(data.io?.oversizedIgnored||0)+' 行可判定与用量无关。跳过 '+(t.inheritedHeaders||0)+' 个继承文件头。Codex 累计下降 '+t.resets+' 次，重叠中有 '+t.shadowed+' 条快照因存在逐次用量而跳过。混合版本或残缺日志可能漏计。'+(data.skipped?'另有 '+data.skipped+' 个不支持的文件被跳过。':'');
+      }
+      const s=summary;
+      if(cfg.provider==='Codex'&&metric==='write')metric='fresh';
+      $('tag').classList.toggle('real',!cfg.demo);$('tag').textContent=cfg.demo?'示例数据':'本地数据';
+      const dates=multi?TD.labels(cfg).join(' / '):TD.iso(data.by[provider][0].time).slice(0,10)+' 至 '+TD.iso(data.by[provider].at(-1).time).slice(0,10);
+      $('status').textContent=multi?cfg.provider+(cfg.provider==='Codex'?(cfg.includeAudit?' · 含自动审核':' · 不含自动审核'):'')+' · '+dates+' · '+s.items.length+' 份汇总，排除 '+s.skipped+' 份重复':dates+'　·　已选 '+fmt(s.a.n+s.b.n)+' / '+fmt(data.by[provider].length)+' 次调用　·　'+s.matched+' 个可比组'+(cfg.mode==='version'?'　·　两版本覆盖时长可能不同':'　·　时间以 UTC 为准');
+      const ok=!!(s.a.n&&s.b.n);
+      $('report').disabled=!ok;
+      if(!multi){const bad=data.stats.invalid-(data.io?.oversizedIgnored||0);
+        if(bad||data.skipped)msg('已跳过 '+bad+' 行异常记录及 '+data.skipped+' 个不支持的文件。可在页底查看解析详情。')}
+      let html=statsTiles(s);
+      if(ok)html+='<div class="grid">'+(multi?'<section class="panel"><div class="panelhead"><h2>团队对比</h2><select id="metric" aria-label="分析指标">'+metricOptions()+'</select></div><h3>'+s.items.length+' 份汇总 · '+s.matched+' 个可比组</h3><p class="muted">按成员分别匹配工作负载。只计算各自的同组差值，再合并，不比较不同成员的项目。</p><br><p>已排除 '+s.skipped+' 份完全相同的汇总。部分重叠无法识别，相同数值可能来自不同成员。</p><br><p class="insight">本结果基于手动提供的统计数字。请确认文件互不重叠，并核对来源。</p></section>':chart(s))+breakdown(s)+'</div>';
+      else html+=empty('缺少'+(!s.a.n&&!s.b.n?'两侧':!s.a.n?'基准 A ':'对照 B ')+'的记录','请调整上方分界时间或时长，或者同时导入两个时段的日志。同一分钟内的记录无法按分钟拆分。仅展示可用数据，暂停差异计算和导出。','重新选择日志')+(s.events.length?chart(s):'');
+      if(ok)html+=table(s)+totals(s);
+      $('content').innerHTML=html;
+      for(const el of document.querySelectorAll('[data-row]'))el.onclick=()=>inspect(Number(el.dataset.row));
+      if($('explain'))set('explain',help);
+      if($('metric'))$('metric').onchange=e=>{metric=e.target.value;refresh()};
+      if($('more'))set('more',()=>{allGroups=!allGroups;refresh()});
+      if($('start'))set('start',()=>$('import').click());
+    }catch(e){$('content').textContent='';$('report').disabled=true;msg(e.message)}
+  }
+  $('hours').innerHTML=[1,5,24,72,168,336,360,720].map(h=>'<option value="'+h+'">'+(h<24?h+' 小时':h/24+' 天')+'</option>').join('');
+  for(const id of ['mode','va','vb','pivot','hours'])$(id).onchange=e=>{
+    const c=configs[provider],v=e.target.value;
+    if(id==='va'||id==='vb'){
+      const k=id[1],other=k==='a'?'b':'a';
+      if(c[other]===v)c[other]=c[k];c[k]=v;
+    }else if(id==='pivot'){
+      const t=Date.parse(v+'Z');
+      if(!Number.isFinite(t)||t<1||t>=32503680000000){e.target.value=TD.iso(c.pivot);msg('请使用 1970 年至 2999 年内的完整 UTC 时间。');return}
+      c.pivot=t;
+    }else c[id]=id==='hours'?Number(v):v;
+    allGroups=false;refresh();
+  };
+  function install(parsed,files,demo,skipped=0,builtin=false,io=null){
+    if(!parsed.rows.length)throw Error('未找到可用记录。请选择含 assistant 用量或 Codex token 事件的日志文件。原数据未更改。');
+    const by={},settings={};
+    for(const r of parsed.rows)(by[r.provider]??=[]).push(r);
+    for(const [k,v] of Object.entries(by))settings[k]=TD.defaults(v);
+    $('includeAudit').checked=!!by.Codex&&!by.Codex.some(r=>r.role!=='review');
+    if(by.Codex&&!$('includeAudit').checked)settings.Codex=TD.defaults(by.Codex.filter(r=>r.role!=='review'));
+    data={...parsed,demo,files,skipped,by,builtin,io};configs=settings;
+    provider=by['Claude Code']?'Claude Code':'Codex';tab='personal';allGroups=false;metric='fresh';refresh();
+  }
+  function example(){
+    const parser=TDParser.create({detail:true}),files=Object.values(TDDemo());
+    for(const f of files){parser.startFile();for(const line of f.trimEnd().split('\n'))parser.line(line)}
+    install(parser.finish(),files.length,true,0,true);
+  }
+  set('example',example);
+  $('includeAudit').onchange=()=>{if(!$('includeAudit').checked&&!data.by.Codex.some(r=>r.role!=='review'))$('includeAudit').checked=true;refresh()};
+  set('monthly',()=>{
+    try{
+      const end=Math.max(data.by.Codex.at(-1).time,data.limits?.at(-1)?.time||0)+1;
+      const snap=TDInsights.report(data,end,data.io||{files:data.files},data.demo);
+      const body=TDReportPage(snap);
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}));
+      a.download='TraceDelta-'+(data.demo?'example':'local')+'-30d.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch(e){msg(e.message)}
+  });
+  set('personal',()=>{tab='personal';allGroups=false;refresh()});
+  set('team',()=>{tab='team';allGroups=false;refresh()});
+  set('clear',()=>{
+    data=team=summary=cfg=null;configs={};provider='';$('qualityText').textContent='';$('qualityLabel').textContent='';
+    $('dialogBody').replaceChildren();$('va').replaceChildren();$('vb').replaceChildren();$('pivot').value='';
+    refresh();msg('本页已清空。原始文件和下载内容保持不变。');
+  });
+  set('import',()=>{
+    if(tab==='team'){
+      modal('合并团队汇总','<p>一次选择最多 200 份同一工具、同一对比范围的团队 JSON。新一批成功导入后替换当前团队结果。</p><p>内容完全相同的统计会被合并。无法检测部分重叠的日志，也可能合并数值恰好相同的两人。请先核对来源。</p><button id="pickTeam" class="btn primary">选择 JSON 汇总</button>');
+      set('pickTeam',()=>$('summaries').click());return;
+    }
+    modal('导入本地日志',`<p>选择同一工具的多次会话，尽量包含子代理目录。导入成功后将替换本次个人复盘。</p>
+    <div class="drop" id="drop"><h3>拖放 JSONL 文件到这里</h3><p class="note">支持 .jsonl / .ndjson 及 Zstd、gzip 压缩文件<br>分块读取大文件，不再限制单批体积</p><div class="row"><button class="btn primary" id="pick">选择文件</button><button class="btn" id="dir">选择文件夹</button></div></div>
+    <p>Claude Code　<code>~/.claude/projects</code><br>Codex　<code>~/.codex/sessions</code></p>
+    <p class="note">Mac 文件窗口按 ⌘⇧G 可粘贴路径。只选会话文件或目录。浏览器可能把选择目录称为“上传”，本页没有网络请求，日志只在本地解析。</p>`);
+    set('pick',()=>$('files').click());set('dir',()=>$('folder').click());
+    $('dir').hidden=!('webkitdirectory' in $('folder'));
+    const d=$('drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();loadFiles([...e.dataTransfer.files],false)};
+  });
+  async function loadFiles(list,multi){
+    if(!list.length||busy)return;
+    busy=true;
+    modal('正在本机解析','<p id="phase">准备文件…</p><progress id="bar" value="0" max="1"></progress><p class="note">关闭窗口可取消解析，保留先前的结果。</p>');
+    let cancel=false;
+    const stop=()=>{cancel=true};
+    const dialog=$('modal');dialog.addEventListener('close',stop,{once:true});
+    const check=()=>{if(cancel||!dialog.open)throw Error('已取消导入。')};
+    try{
+      if(multi){
+        if(list.length>200||list.some(f=>f.size>16384))throw Error('每批最多 200 份团队 JSON，每份不超过 16 KiB。');
+        const vals=[];
+        for(const f of list){
+          let v;try{v=JSON.parse(await f.text())}catch{throw Error('无法读取团队 JSON，请重新导出。')}
+          check();vals.push(v);
+        }
+        let next;try{next=TD.merge(vals)}catch(e){throw Error(e instanceof TypeError?'团队汇总格式错误。':e.message)}
+        team=next;allGroups=false;tab='team';refresh();
+      }else{
+        const {parsed,io,samples,skipped}=await TDBrowser.load(list,check,(i,n,read,total)=>{
+          $('phase').textContent='读取 '+i+' / '+n+' · '+fmt(read/1048576)+' / '+fmt(total/1048576)+' MiB';
+          $('bar').value=total?read/total:0;
+        });
+        check();install(parsed,io.files,!!samples,skipped,false,io);
+      }
+      dialog.close();
+    }catch(e){if(!cancel&&dialog.open)modal('未能导入','<p>'+esc(e instanceof DOMException?'无法读取所选文件，请检查权限并重新选择。':e.message)+'</p><button class="btn" id="again">重新选择</button>');if($('again'))set('again',()=>$('import').click())}
+    finally{busy=false;dialog.removeEventListener('close',stop)}
+  }
+  for(const id of ['files','folder','summaries'])$(id).onchange=e=>{
+    const files=[...e.target.files];e.target.value='';loadFiles(files,id==='summaries');
+  };
+  function download(body,ext){
+    const blob=new Blob([body],{type:ext==='md'?'text/markdown;charset=utf-8':'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='TraceDelta-'+(cfg.demo?'demo-':'')+(cfg.provider==='Codex'?'codex':'claude')+(summary.items?'-team':'')+'.'+ext;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  set('report',()=>{
+    const md=TD.report(cfg,summary);
+    modal('导出前预览','<p>仅含工具、范围和统计数字。已排除路径、模型名、提示词、会话 ID 和文件名。请确认这些汇总可以分享。</p><pre id="preview"></pre><div class="row"><button class="btn primary" id="md">下载 Markdown</button>'+(summary.items?'':'<button class="btn" id="json">下载团队 JSON</button>')+'</div><p class="note">Markdown 可供支持人员核查。个人复盘还可导出团队 JSON，用于在本页“团队汇总”合并。</p>');
+    $('preview').textContent=md;set('md',()=>download(md,'md'));
+    if($('json'))set('json',()=>{
+      try{download(JSON.stringify(TD.pack(cfg,summary),null,2),'json')}catch(e){$('preview').textContent=e.message}
+    });
+  });
+  let narrow=innerWidth<600;
+  window.addEventListener('resize',()=>{if(narrow!==(innerWidth<600)){narrow=innerWidth<600;refresh()}});
+  example();
+})();
+</script>
+</body>
+</html>
