@@ -81,46 +81,132 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
 .group{display:block;text-align:left;white-space:normal;word-break:break-all;color:#106653;font-weight:600}.group small{font-weight:400;white-space:nowrap}.group:hover bdi{text-decoration:underline}.path{overflow-wrap:anywhere}.kpi .big{max-width:100%;overflow-wrap:anywhere}.tbl td:first-child{min-width:128px}.difference{overflow-wrap:anywhere}
 @media(max-width:590px){.kpi .val{align-items:flex-start;flex-direction:column}.kpi .val .pill{min-height:22px}.kpi .val{min-height:54px}.kpi .big{font-size:21px}.tip{max-width:140px;white-space:normal}.col{max-width:100%}.col:first-child .tick{transform:none}}
 
-#includeLabel{display:flex;font-size:12px}#includeAudit{min-height:0;accent-color:var(--b)}.head .brand:after{content:"1.1";font-size:10px;letter-spacing:0;align-self:flex-start;background:#edf5f2;padding:1px 5px;border-radius:4px;color:var(--b)}@media(max-width:590px){.head .brand:after{display:none}.titleline{gap:10px}.actions .btn{padding:8px;font-size:12px}.actions{row-gap:10px}}
+#includeLabel{display:flex;font-size:12px}#includeAudit{min-height:0;accent-color:var(--b)}.head .brand:after{content:"1.2";font-size:10px;letter-spacing:0;align-self:flex-start;background:#edf5f2;padding:1px 5px;border-radius:4px;color:var(--b)}@media(max-width:590px){.head .brand:after{display:none}.titleline{gap:10px}.actions .btn{padding:8px;font-size:12px}.actions{row-gap:10px}}
+
+#language{color:#145f51;background:#f4faf7;border-color:#cce2d9;font-weight:600;padding:6px 8px;min-width:112px}
+.actions,.titleline>div>.row{flex-wrap:wrap}
+#help{min-height:36px}
+#controls>*,#times label,#versions label{min-width:0;max-width:100%}
+#times label{flex-wrap:wrap}
+html:lang(en) .legend .spacer{flex:1 1 120px}
+html:lang(en) .titleline>div>.row{row-gap:6px}
+html:lang(en) .head{gap:18px}
+@media(max-width:1050px){.head .privacy{display:none}}
+@media(max-width:810px){
+ .head,html:lang(en) .head{display:flex;flex-wrap:wrap;height:auto;padding-top:10px;gap:3px 12px}
+ .head .spacer{display:block}
+ .head .nav{order:5;width:100%;height:42px;gap:25px;margin:0}
+ .head #help{font-size:13px;gap:5px}
+}
+@media(max-width:500px){
+ .head,html:lang(en) .head{column-gap:8px}
+ .head #help{font-size:0;gap:0;min-width:27px}
+ .head #help svg{height:19px;width:19px}
+ .head #language{min-width:102px}
+ #times input{max-width:100%}
+ html:lang(en) #versions{width:100%}
+ html:lang(en) #versions label{justify-content:space-between;width:100%}
+ html:lang(en) #versions span{flex:1}
+ html:lang(en) #versions select{min-width:45%}
+ html:lang(en) .panelhead .row,dialog .row{flex-wrap:wrap}
+ .panelhead>*,.panelhead select{min-width:0;max-width:100%}
+}
+@media(max-width:335px){.head .spacer{display:none}.head .brand{margin-right:auto}.head #language{min-width:0;padding-inline:3px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap head">
   <div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#103c37"/><path d="M7 27 18 8l6 10M14 27h16l-4-6" fill="none" stroke="#adf6d1" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 21 4-6 4 6Z" fill="white"/></svg>TraceDelta</div>
-  <div class="nav"><button id="personal" class="active">用量复盘</button><button id="team">团队汇总</button></div>
+  <div class="nav"><button id="personal" class="active" data-zh="用量复盘" data-en="Usage review">用量复盘</button><button id="team"><span data-zh="团队汇总" data-en="Team summary">团队汇总</span></button></div>
   <div class="spacer"></div>
-  <button id="help" class="link"><i data-icon="help"></i>使用说明</button>
-  <span class="privacy"><i data-icon="lock"></i>仅在本机处理</span>
+  <button aria-label="使用说明" data-aria-zh="使用说明" data-aria-en="How to use" id="help" class="link"><i data-icon="help"></i><span data-zh="使用说明" data-en="How to use">使用说明</span></button>
+  <span class="privacy"><i data-icon="lock"></i><span data-zh="仅在本机处理" data-en="Processed locally">仅在本机处理</span></span>
+  <select id="language" aria-label="语言" data-aria-zh="语言" data-aria-en="Language">
+    <option value="auto">自动 · 中文</option>
+    <option value="zh" lang="zh-CN">简体中文</option>
+    <option value="en" lang="en">English</option>
+  </select>
 </div></header>
 <main class="wrap">
   <div class="titleline">
     <div><div class="row"><h1 id="title">用量复盘</h1><span id="tag" class="tag">示例数据</span></div><div id="status" class="muted"></div></div>
     <div class="row actions">
-      <button id="clear" class="link" hidden>清空</button><button id="example" class="btn" hidden>查看示例</button>
-      <button id="monthly" class="btn" hidden><i data-icon="avg"></i>30 天图报</button><button id="report" class="btn"><i data-icon="export"></i>导出报告</button>
+      <button id="clear" class="link" hidden><span data-zh="清空" data-en="Clear">清空</span></button><button id="example" class="btn" hidden><span data-zh="查看示例" data-en="Load demo">查看示例</span></button>
+      <button id="monthly" class="btn" hidden><i data-icon="avg"></i><span data-zh="30 天图报" data-en="30-day report">30 天图报</span></button><button id="report" class="btn"><i data-icon="export"></i><span data-zh="导出报告" data-en="Export report">导出报告</span></button>
       <button id="import" class="btn primary"><i data-icon="upload"></i><span id="importLabel">导入日志</span></button>
     </div>
   </div>
   <div id="message" role="alert" hidden></div>
   <section id="controls" class="panel">
-    <div id="providers" class="switch"></div><label id="includeLabel" hidden><input type="checkbox" id="includeAudit">含自动审核</label>
-    <select id="mode" aria-label="对比方式"><option value="version">按版本</option><option value="time">按时间</option></select>
-    <div id="versions" class="row"><label><b class="dot a"></b>基准 A<select id="va" aria-label="基准版本 A"></select></label><i data-icon="arrow"></i><label><b class="dot b"></b>对照 B<select id="vb" aria-label="对照版本 B"></select></label></div>
-    <div id="times" class="row" hidden><label>分界 UTC<input id="pivot" type="datetime-local"></label><label>前后各<select id="hours"></select></label></div>
+    <div id="providers" class="switch"></div><label id="includeLabel" hidden><input type="checkbox" id="includeAudit"><span data-zh="含自动审核" data-en="Include automated reviews">含自动审核</span></label>
+    <select id="mode" aria-label="对比方式" data-aria-zh="对比方式" data-aria-en="Comparison mode"><option value="version" data-zh="按版本" data-en="By version">按版本</option><option value="time" data-zh="按时间" data-en="By time">按时间</option></select>
+    <div id="versions" class="row"><label><b class="dot a"></b><span data-zh="基准 A" data-en="Baseline A">基准 A</span><select id="va" aria-label="基准版本 A" data-aria-zh="基准版本 A" data-aria-en="Baseline version A"></select></label><i data-icon="arrow"></i><label><b class="dot b"></b><span data-zh="对照 B" data-en="Comparison B">对照 B</span><select id="vb" aria-label="对照版本 B" data-aria-zh="对照版本 B" data-aria-en="Comparison version B"></select></label></div>
+    <div id="times" class="row" hidden><label><span data-zh="分界 UTC" data-en="Split at UTC">分界 UTC</span><input id="pivot" type="datetime-local"></label><label><span data-zh="前后各" data-en="Each side">前后各</span><select id="hours"></select></label></div>
   </section>
   <div id="content"></div>
   <details id="quality"><summary id="qualityLabel">解析详情</summary><div id="qualityText"></div></details>
-  <footer><span>TraceDelta &nbsp; / &nbsp; 1.1</span><span>本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。</span></footer>
+  <footer><span>TraceDelta &nbsp; / &nbsp; 1.2</span><span><span data-zh="本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。" data-en="Local token counts cannot establish subscription usage or actual charges. All comparison times are UTC.">本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。</span></span></footer>
 </main>
 <input id="files" hidden type="file" multiple accept=".jsonl,.ndjson,.zst,.zstd,.gz,.gzip">
 <input id="folder" hidden type="file" multiple webkitdirectory>
 <input id="summaries" hidden type="file" multiple accept=".json">
 <dialog id="modal" aria-labelledby="dialogTitle">
-  <div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="close" id="close" aria-label="关闭">×</button></div>
+  <div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="close" id="close" aria-label="关闭" data-aria-zh="关闭" data-aria-en="Close">×</button></div>
   <div id="dialogBody"></div>
 </dialog>
-<noscript>请允许本地 JavaScript 运行，以解析你选择的日志。</noscript>
-<script>globalThis.TDReportPage=data=>TDTemplate("\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'\">\n\u003ctitle>TraceDelta · Codex 30 天复盘\u003c/title>\n\u003cstyle>/*THEME*/\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader>\u003cdiv class=\"wrap top\">\u003cdiv class=\"brand\">\u003csvg viewBox=\"0 0 38 38\" aria-hidden=\"true\">\u003crect width=\"38\" height=\"38\" rx=\"11\" fill=\"#98f2ca\"/>\u003cpath d=\"M7 27 18 8l6 10M14 27h16l-4-6\" fill=\"none\" stroke=\"#113931\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"m15 21 4-6 4 6Z\" fill=\"#113931\"/>\u003c/svg>TraceDelta\u003c/div>\u003cspan class=\"label\">LOCAL REPORT &nbsp; / &nbsp; 1.1\u003c/span>\u003cbutton id=\"print\">打印报告 ↗\u003c/button>\u003c/div>\u003c/header>\n\u003cmain class=\"wrap\">\n\u003cdiv class=\"intro\">\u003cdiv>\u003cdiv class=\"flex\">\u003ch1>Codex 用量复盘\u003c/h1>\u003cb id=\"badge\">\u003c/b>\u003c/div>\u003cp id=\"period\">\u003c/p>\u003c/div>\n\u003cdiv class=\"right\">\u003cstrong id=\"count\">\u003c/strong>\u003cbr>按北京时间统计 · 自动审核单列\u003c/div>\u003c/div>\n\u003csection class=\"summary\" id=\"summary\">\u003c/section>\n\u003csection class=\"panel trend\">\n \u003cdiv class=\"head\">\u003cdiv>\u003ch2>每日用量\u003c/h2>\u003cp>选择柱形查看当天明细，点击指标切换统计口径。\u003c/p>\u003c/div>\u003cnav id=\"metrics\" aria-label=\"趋势指标\">\u003c/nav>\u003c/div>\n \u003cdiv class=\"chartrow\">\u003cdiv class=\"left\">\u003cdiv class=\"legend\">\u003cspan>主会话\u003c/span>\u003cspan>工作子代理\u003c/span>\u003clabel>\u003cinput type=\"checkbox\" id=\"reviews\">叠加自动审核\u003c/label>\u003c/div>\u003cdiv id=\"chart\">\u003c/div>\u003c/div>\n \u003caside id=\"focus\" aria-live=\"polite\">\u003c/aside>\u003c/div>\n\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\u003ch2>工作分布\u003c/h2>\u003cp>工作量只计主会话与工作子代理，按本地调用记录统计。\u003c/p>\u003cdiv id=\"roles\">\u003c/div>\u003c/section>\n\u003csection class=\"panel\">\u003ch2>优先检查\u003c/h2>\u003cdiv id=\"ideas\">\u003c/div>\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>高调用任务\u003c/h2>\u003cp id=\"coverage\">\u003c/p>\u003c/div>\u003cspan class=\"small\">按根任务合并 · 最多 10 条\u003c/span>\u003c/div>\u003cdiv id=\"tasks\">\u003c/div>\n\u003cp class=\"hint\">任务编号只在本报告中有效。各任务可能重叠，额度快照反映同期账号变化，不能全部归到单个任务。推理强度取出现最多的一档。\u003c/p>\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\u003ch2>额度表记录\u003c/h2>\u003cp>按日志里的重置时间分组。可切换窗口查看实际观测值。\u003c/p>\u003cnav id=\"windows\">\u003c/nav>\u003cdiv id=\"meter\">\u003c/div>\u003c/section>\n\u003csection class=\"panel\">\u003ch2>推理强度与使用节奏\u003c/h2>\u003cp>运行复杂任务时，高强度与高调用数可能同时出现。\u003c/p>\u003cdiv id=\"effort\">\u003c/div>\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003ch2>文件覆盖与口径\u003c/h2>\u003cdiv id=\"audit\">\u003c/div>\u003c/section>\n\u003cfooter>TraceDelta 1.1 &nbsp; · &nbsp; 本地离线报告 &nbsp; · &nbsp; 不含会话正文、项目路径、账号或原始 ID。汇总时间与用量仍属私人数据。\u003c/footer>\n\u003c/main>\n\u003cscript id=\"payload\" type=\"application/json\">/*PAYLOAD*/\u003c/script>\n\u003cscript>/*RENDER*/\u003c/script>\n\u003c/body>\n\u003c/html>\n","*{box-sizing:border-box}\n:root{--ink:#13312c;--dim:#5f746e;--border:#dfe8e4;--green:#14856b;--blue:#6887c4;--gold:#d49639;--paper:#f3f6f4;--mint:#e8f6ef}\nbody{margin:0;color:var(--ink);background:var(--paper);font:14px/1.6 -apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",Arial,sans-serif;font-variant-numeric:tabular-nums}\n.wrap{width:min(1250px,93%);margin:auto}header{background:#11372f;color:white}.top,.brand,.intro,.flex,.head,nav,.legend,.split,.chartrow,.meta{display:flex;align-items:center;gap:12px}.top{height:70px}.brand{font-size:22px;font-weight:700;letter-spacing:-.9px}.brand svg{width:35px}\n.label{font:11px ui-monospace,monospace;letter-spacing:1.8px;color:#acd1c3;border-left:1px solid #557c71;padding-left:18px;margin-left:7px}\nbutton{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;white-space:nowrap}\nbutton:focus-visible{outline:3px solid #50ab97;outline-offset:2px}\n#print{margin-left:auto;padding:7px 14px;border-radius:8px;color:#caf5e1;border:1px solid #557f72;font-size:13px}\nh1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:15px}\np,.small,.right,footer{font-size:13px;color:var(--dim)}.intro{justify-content:space-between;margin:26px 0 21px}.intro p{font-size:14px}.right{text-align:right}.right strong{font-size:15px;color:var(--ink)}\n#badge{background:#e1eee7;color:#15705a;border-radius:6px;font-size:12px;padding:3px 9px}\n#badge.example{color:#804f15;background:#ffebcf}\n.summary,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:17px}\n.panel,.card{border-radius:17px;background:white;border:1px solid var(--border);min-width:0;box-shadow:0 2px 4px #1d423509}\n.panel{padding:22px 24px;margin-bottom:17px}.card{padding:17px 21px}.card b{display:block;font-size:clamp(23px,2.4vw,33px);line-height:1.4;letter-spacing:-.9px}\n.card:first-child{background:#115e4e;color:white;border-color:#115e4e}.card:first-child p{color:#d0efe2}.card p:last-child{font-size:12px}\n.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.pair .panel{margin:0}.head,.split{justify-content:space-between}.head{flex-wrap:wrap}\nnav{padding:4px;gap:1px;border-radius:10px;background:#eff3f1;width:fit-content;flex-wrap:wrap}\nnav button{font-size:13px;padding:6px 13px;color:var(--dim);border-radius:7px}.active{background:white;color:#086853;font-weight:650;box-shadow:0 1px 5px #345a5321}\n.chartrow{align-items:stretch;gap:22px;margin-top:18px}.left{min-width:0;flex:1}.legend{gap:20px;color:var(--dim);font-size:12px;flex-wrap:wrap}\n.legend span:before,.point{content:\"\";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--green);margin-right:6px}\n.legend span+span:before{background:var(--blue)}.legend label{cursor:pointer}.legend input{vertical-align:-2px;margin:0 5px 0 0;accent-color:var(--gold)}\n#chart{position:relative;height:219px;margin:20px 4px 0 43px}.gridline{position:absolute;border-top:1px dashed #dfe8e5;width:100%;height:0}.gridline span{position:absolute;top:-10px;right:calc(100% + 10px);font-size:11px;color:var(--dim)}\n.bars{display:flex;position:absolute;inset:0 0 27px}.bar{position:relative;min-width:0;flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;border-radius:6px;padding:0}\n.bar:hover,.bar.selected{background:#dfeee8}.bar i{display:block;width:64%;max-width:30px;flex:none}.bar i:first-child{border-radius:4px 4px 0 0}\n.bar small{position:absolute;top:calc(100% + 6px);font-size:11px;color:var(--dim)}.bar.selected small{font-weight:700;color:#075744}\naside{border-radius:13px;background:#f0f7f3;padding:15px 18px;flex:0 0 242px}\naside strong{font-size:24px;letter-spacing:-.65px}aside .split{margin:7px 0;font-size:13px}\n.breakdown{padding:13px 0 9px;border-bottom:1px solid var(--border)}.split{gap:6px}.split>span:last-child{text-align:right}\n.line{height:6px;background:#eff3f1;border-radius:6px;margin:7px 0}.line i{height:100%;border-radius:6px;display:block}\n.tip{display:grid;grid-template-columns:26px 1fr;gap:13px;margin-top:17px}.tip>b{border-radius:7px;padding-top:3px;text-align:center;background:var(--mint);color:#126451;height:26px;font-weight:650;font-size:13px}\n.tip p{margin-top:3px}.hint{font-size:12px;margin-top:13px}.scroll{overflow:auto;max-height:470px;margin:14px -6px 0}\ntable{width:100%;border-spacing:0;white-space:nowrap;font-size:13px}th,td{padding:10px 11px;text-align:right;border-bottom:1px solid #eaf0ed}th{position:sticky;top:0;background:#f3f7f5;font-size:12px;font-weight:550;color:var(--dim)}th:first-child,td:first-child{text-align:left}\ntd b{font-weight:650}tr:hover td{background:#f4faf7}\n#windows{margin-top:13px}.alert{color:#ad5428;font-weight:600}\n#error,.note{background:#edf7f1;padding:12px 15px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.8}\n#audit p{margin-top:8px;line-height:1.8}.meta{flex-wrap:wrap;margin:12px 0}.meta span{background:#f0f4f2;padding:5px 11px;border-radius:8px;font-size:13px}\nfooter{margin:22px 0 38px;text-align:center;font-size:12px}\n@media(max-width:940px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,1fr)}.chartrow{flex-direction:column}.panel{padding:17px}.card{padding:13px}.right{display:none}aside{flex:auto}.label{display:none}}\n@media(max-width:590px){.wrap{width:93%}.top{height:58px}h1{font-size:24px}h2{font-size:17px}.intro{margin:17px 0}.intro p{font-size:12px}.summary,.pair{gap:9px;margin-bottom:10px}.card b{font-size:22px}.card p:last-child{font-size:11px}.panel{margin-bottom:11px;padding:15px}.brand{font-size:19px}nav button{font-size:12px;padding:6px 8px}.legend{gap:10px}.head{gap:10px}.chartrow{gap:10px}.bar small{font-size:10px}.bar i{width:72%}.flex{gap:7px}#chart{margin-left:35px;margin-right:10px}.bar:first-child small{left:0}.bar:last-child small{right:0}}\n@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#print{display:none}.scroll{max-height:none;overflow:visible}.panel,.summary{break-inside:avoid}.pair{display:block}.wrap{width:99%}.panel{box-shadow:none}th,td{padding:6px;font-size:11px}th{position:static}.pair .panel{margin:0 0 12px}.top{height:44px}}\n","(() => {\n  'use strict';\n  const d=JSON.parse(document.getElementById('payload').textContent);\n  const $=id=>document.getElementById(id), el=(id,html)=>{$(id).innerHTML=html};\n  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});\n  const pct=(a,b)=>b?fmt(a/b*100)+'%':'—';\n  const short=n=>n>=1e8?fmt(n/1e8)+' 亿':n>=1e4?fmt(n/1e4)+' 万':fmt(n);\n  const tiny=n=>n>=1e9?fmt(n/1e9)+'B':n>=1e6?fmt(n/1e6)+'M':n>=1e3?fmt(n/1e3)+'k':fmt(n);\n  const local=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');\n  const when=t=>local(t).slice(5,16),size=n=>n>=1e9?fmt(n/1e9)+' GB':fmt(n/1e6)+' MB';\n  const point=i=>'\u003cspan class=\"point\" style=\"background:'+colors[i]+'\">\u003c/span>';\n  const names={n:'工作调用',fresh:'新增输入',read:'缓存读取',out:'模型输出'};\n  const colors=['var(--green)','var(--blue)','var(--gold)'],rn=['主会话','工作子代理','自动审核'];\n  const row=(a,b)=>'\u003cdiv class=\"split\">\u003cspan>'+a+'\u003c/span>\u003cspan>'+b+'\u003c/span>\u003c/div>';\n  const line=(n,max,color)=>'\u003cdiv class=\"line\">\u003ci style=\"background:'+color+';width:'+(max?Math.min(n/max*100,100):0)+'%\">\u003c/i>\u003c/div>';\n  const table=(heads,lines)=>'\u003cdiv class=\"scroll\">\u003ctable>\u003cthead>\u003ctr>'+heads.map(h=>'\u003cth>'+h+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>\u003ctbody>'+lines.map(items=>'\u003ctr>'+items.map(v=>'\u003ctd>'+v+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/tbody>\u003c/table>\u003c/div>';\n  const work=d.work;\n  $('print').onclick=()=>window.print();\n  $('badge').textContent=d.demo?'虚构示例':'本机数据';\n  if(d.demo)$('badge').className='example';\n  $('period').textContent=local(d.start)+' — '+local(d.end);\n  $('count').textContent=fmt(d.threads)+' 个工作线程　/　'+fmt(d.roots)+' 个根任务';\n  el('summary',Object.entries(names).map(([k,n],i)=>'\u003cdiv class=\"card\">\u003cp>'+n+(i?' · token':' · 次')+'\u003c/p>\u003cb title=\"'+fmt(work[k])+'\">'+(i?short(work[k]):fmt(work[k]))+'\u003c/b>\u003cp>近 7 天占 '+pct(d.recent7[k],work[k])+'\u003c/p>\u003c/div>').join(''));\n  let metric='n',pos=0,review=false;\n  function nav(id,entries,key,go){\n    el(id,entries.map(([k,v])=>'\u003cbutton data-key=\"'+k+'\" class=\"'+(k===key?'active':'')+'\" aria-pressed=\"'+(k===key)+'\">'+v+'\u003c/button>').join(''));\n    for(const b of $(id).children)b.onclick=()=>go(b.dataset.key);\n  }\n  const value=x=>x.work[metric]+(review?x.roles[2][metric]:0);\n  const peak=()=>d.daily.reduce((i,x,j,a)=>value(x)>value(a[i])?j:i,0);\n  function select(i){\n    pos=i;\n    const v=d.daily[pos];\n    const measure=metric==='n'?'调用':names[metric];\n    el('focus','\u003ch3>'+v.day+(v.partial?' · 部分时段':'')+(pos===peak()&&value(v)>0?' · 峰值':'')+'\u003c/h3>\u003cstrong>'+fmt(value(v))+'\u003c/strong> '+measure+\n      v.roles.map((r,j)=>row(point(j)+rn[j],fmt(r[metric]))).join('')+\n      '\u003cp class=\"hint\">'+(value(v)?'工作'+measure+'占 30 天的 '+pct(v.work[metric],work[metric])+'。':'该日没有对应记录。')+(review?'已叠加审核。':'审核单列，未计入柱高。')+'\u003c/p>');\n    for(const [j,b] of [...$('chart').querySelectorAll('button')].entries()){\n      b.classList.toggle('selected',j===pos);b.setAttribute('aria-pressed',String(j===pos));\n    }\n  }\n  function draw(){\n    nav('metrics',Object.entries({...names,n:'调用次数'}),metric,k=>{metric=k;pos=peak();draw()});\n    const top=Math.max(1,...d.daily.map(value)),unit=10**Math.floor(Math.log10(top/4)),max=Math.ceil(top/4/unit)*unit*4;\n    const guides=Array.from({length:5},(_,i)=>'\u003cdiv class=\"gridline\" style=\"bottom:calc('+i*25+'% + '+(27*(1-i/4))+'px)\">\u003cspan>'+tiny(max*i/4)+'\u003c/span>\u003c/div>');\n    const bars=d.daily.map((v,i)=>{\n      const text=v.day+' · '+fmt(value(v));\n      return '\u003cbutton class=\"bar\" title=\"'+text+'\" aria-label=\"'+text+'\">'+[2,1,0].filter(j=>(review||j\u003c2)&&v.roles[j][metric]).map(j=>'\u003ci style=\"height:'+v.roles[j][metric]/max*100+'%;background:'+colors[j]+'\">\u003c/i>').join('')+\n      (i%(innerWidth\u003c620?6:3)===0?'\u003csmall>'+v.day.slice(5).replace('-','/')+'\u003c/small>':'')+'\u003c/button>';\n    });\n    el('chart',guides.join('')+'\u003cdiv class=\"bars\">'+bars.join('')+'\u003c/div>');\n    [...$('chart').querySelectorAll('button')].forEach((b,j)=>{b.onclick=()=>select(j);b.onfocus=()=>select(j)});\n    select(pos);\n  }\n  $('reviews').onchange=e=>{review=e.target.checked;pos=peak();draw()};\n  pos=peak();draw();\n  window.addEventListener('resize',draw);\n  el('roles',d.roles.map((v,i)=>'\u003cdiv class=\"breakdown\">'+row(point(i)+'\u003cb>'+rn[i]+'\u003c/b>',fmt(v.n)+' 次 · '+(i===2?'单列':pct(v.n,work.n)))+line(v.n,i===2?d.all.n:work.n,colors[i])+\n      '\u003cp>新增输入 '+short(v.fresh)+'　读取 '+short(v.read)+'　输出 '+short(v.out)+'\u003c/p>\u003c/div>').join('')+\n      '\u003cp class=\"hint\">主会话与子代理按工作调用计算占比。审核条形按全部 '+fmt(d.all.n)+' 条记录计算。是否扣减订阅额度由服务端决定。\u003c/p>');\n  const ideas=[\n    ['先检查长时间中断后的上下文','同一线程间隔至少 4 小时后恢复 '+fmt(d.gaps.n)+' 次，占新增输入 '+pct(d.gaps.fresh,work.fresh)+'。其中 '+d.bursts.n+' 次单次新增至少 5 万。跨天时可先整理简短交接摘要。'],\n    ['为长任务设置阶段检查点',d.heavy+' 个任务各调用至少 100 次，合计占工作调用 '+pct(d.heavyCalls,work.n)+'。先试跑一个样本，再批量执行；重复读取前核对已有结果。'],\n    ['把并行工作拆成互不重复的部分','工作子代理贡献 '+pct(d.roles[1].fresh,work.fresh)+' 的新增输入和 '+pct(d.roles[1].out,work.out)+' 的输出。优先给不同代理分配独立材料和明确范围。']\n  ];\n  el('ideas',ideas.map(([h,p],i)=>'\u003cdiv class=\"tip\">\u003cb>0'+(i+1)+'\u003c/b>\u003cdiv>\u003ch3>'+h+'\u003c/h3>\u003cp>'+p+'\u003c/p>\u003c/div>\u003c/div>').join(''));\n  $('coverage').textContent='有根任务标识的工作调用占 '+pct(d.mapped,work.n)+'，缺失标识的记录仍计入工作总数。';\n  el('tasks',d.top.length?table(['编号','首末调用 · 北京时间','调用','子代理调用','新增输入','缓存读取','输出','主要强度','同期周表'],d.top.map((v,i)=>[\n    '\u003cb>T'+String(i+1).padStart(2,'0')+'\u003c/b>',when(v.start)+' → '+(when(v.start).slice(0,5)===when(v.end).slice(0,5)?when(v.end).slice(-5):when(v.end)),\n    '\u003cb>'+fmt(v.work.n)+'\u003c/b>',fmt(v.sub.n),fmt(v.work.fresh),short(v.work.read),fmt(v.work.out),v.effort,v.meter?v.meter.join('% → ')+'%':'—'\n  ])):'\u003cp class=\"note\">这批数据没有根任务标识。\u003c/p>');\n  function meters(k){\n    const v=k==='five'?d.five:d.week,hit=v.filter(x=>x.max>=100);\n    nav('windows',[['week','周窗口'],['five','5 小时窗口']],k,meters);\n    el('meter',v.length?'\u003cdiv class=\"note\">'+v.length+' 个观测窗口，'+hit.length+' 个曾显示达到 100%。\u003c/div>'+table(['首次观测','末次观测','首值 → 末值','最高值'],v.slice().reverse().map(x=>[when(x.start),when(x.end),x.first+'% → '+x.last+'%','\u003cb class=\"'+(x.max>=100?'alert':'')+'\">'+x.max+'%\u003c/b>'])):'\u003cp class=\"note\">没有对应额度快照，无法推断额度变化。\u003c/p>');\n  }\n  meters('week');\n  el('effort',d.efforts.map(v=>'\u003cdiv style=\"margin-top:11px\">'+row('\u003cb>'+v.key+'\u003c/b>',fmt(v.n)+' 次 · '+pct(v.n,work.n))+line(v.n,work.n,colors[0])+'\u003c/div>').join('')+\n    table(['窗口','工作调用','新增输入','输出'],[['前 15 天',d.previous],['后 15 天',d.recent],['近 7 天',d.recent7]].map(([name,a])=>[name,fmt(a.n),short(a.fresh),short(a.out)]))+\n    '\u003cp class=\"hint\">近 7 天包含在后 15 天内。强度分布描述使用习惯，不能据此测算降档能节省多少额度。\u003c/p>');\n  const io=d.io,s=d.parser,bad=Math.max(0,s.invalid-io.oversizedIgnored);\n  el('audit','\u003cdiv class=\"meta\">'+[fmt(io.files)+' 份文件',fmt(io.compressed)+' 份压缩',io.bytes?'读取 '+size(io.bytes):'内置样例',io.biggest?'最大文件 '+size(io.biggest):'',fmt(s.inheritedHeaders)+' 个继承头已排除',fmt(s.duplicates)+' 条重复或重叠快照'].filter(Boolean).map(x=>'\u003cspan>'+x+'\u003c/span>').join('')+'\u003c/div>'+\n    '\u003cp>扫描统计覆盖整批文件。窗口按事件时间左闭右开，首尾日可能不完整。主会话与工作子代理合计为工作量，自动审核单列。超长行 '+s.oversized+' 条，已识别非用量 '+io.oversizedIgnored+' 条。另有 '+bad+' 条异常或无法确认，可能影响完整性。\u003c/p>'+\n    '\u003cp>新增输入为输入减缓存读取，输出已包含推理。按同线程上一次可见调用计算中断；缺失的历史无法还原。旧格式累计差可能代表多次调用。混合格式同线程优先逐响应，可能缺少早期片段。\u003c/p>'+\n    '\u003cp>周表和 5 小时表取本地快照。重置时间相差 120 秒以内按同一窗口汇总，不跨窗口相加。快照受并行任务、其他设备、重置与更新延迟影响。Token 与真实扣费不等价。\u003c/p>');\n})();\n",data);
+<noscript>请允许本地 JavaScript 运行，以解析你选择的日志。 Enable JavaScript to analyze files locally.</noscript>
+<script>globalThis.TDReportPage=(data,lang)=>TDTemplate("\u003c!doctype html>\n\u003chtml lang=\"/*LANG*/\" data-lang=\"/*INITIAL*/\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'\">\n\u003ctitle>/*TITLE*/\u003c/title>\n\u003cstyle>/*THEME*/\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader>\u003cdiv class=\"wrap top\">\n  \u003cdiv class=\"brand\">\u003csvg viewBox=\"0 0 38 38\" aria-hidden=\"true\">\u003crect width=\"38\" height=\"38\" rx=\"11\" fill=\"#98f2ca\"/>\u003cpath d=\"M7 27 18 8l6 10M14 27h16l-4-6\" fill=\"none\" stroke=\"#113931\" stroke-width=\"3.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath d=\"m15 21 4-6 4 6Z\" fill=\"#113931\"/>\u003c/svg>TraceDelta\u003c/div>\n  \u003cspan class=\"label\" data-zh=\"本地图报　/　1.2\" data-en=\"LOCAL REPORT　/　1.2\">\u003c/span>\n  \u003cselect id=\"reportLang\" aria-label=\"语言 / Language\">\n    \u003coption value=\"auto\" data-zh=\"跟随浏览器\" data-en=\"Browser default\">\u003c/option>\n    \u003coption value=\"zh\" lang=\"zh-CN\">简体中文\u003c/option>\n    \u003coption value=\"en\" lang=\"en\">English\u003c/option>\n  \u003c/select>\n  \u003cbutton id=\"print\" data-zh=\"打印 ↗\" data-en=\"Print ↗\">\u003c/button>\n\u003c/div>\u003c/header>\n\u003cmain class=\"wrap\">\n\u003cdiv class=\"intro\">\u003cdiv>\u003cdiv class=\"flex\">\u003ch1 data-zh=\"Codex 用量复盘\" data-en=\"Codex usage\">\u003c/h1>\u003cb id=\"badge\">\u003c/b>\u003c/div>\u003cp id=\"period\">\u003c/p>\u003c/div>\n\u003cdiv class=\"right\">\u003cstrong id=\"count\">\u003c/strong>\u003cbr>\u003cspan data-zh=\"按北京时间统计 · 自动审核单列\" data-en=\"UTC+8 · Automated reviews shown separately\">\u003c/span>\u003c/div>\u003c/div>\n\u003csection class=\"summary\" id=\"summary\">\u003c/section>\n\u003csection class=\"panel trend\">\n \u003cdiv class=\"head\">\u003cdiv>\u003ch2 data-zh=\"每日用量\" data-en=\"Daily usage\">\u003c/h2>\u003cp data-zh=\"选择柱形查看当天明细，点击指标切换统计口径。\" data-en=\"Select a bar to explore that day, or switch metrics.\">\u003c/p>\u003c/div>\u003cnav id=\"metrics\">\u003c/nav>\u003c/div>\n \u003cdiv class=\"chartrow\">\u003cdiv class=\"left\">\n   \u003cdiv class=\"legend\">\u003cspan data-zh=\"主会话\" data-en=\"Main threads\">\u003c/span>\u003cspan data-zh=\"工作子代理\" data-en=\"Subagents\">\u003c/span>\u003clabel>\u003cinput type=\"checkbox\" id=\"reviews\">\u003cspan data-zh=\"叠加自动审核\" data-en=\"Include automated reviews\">\u003c/span>\u003c/label>\u003c/div>\n   \u003cdiv id=\"chart\">\u003c/div>\n \u003c/div>\u003caside id=\"focus\" aria-live=\"polite\">\u003c/aside>\u003c/div>\n\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\n  \u003ch2 data-zh=\"工作分布\" data-en=\"Work by role\">\u003c/h2>\n  \u003cp data-zh=\"工作量只计主会话与工作子代理，按本地调用记录统计。\" data-en=\"Work includes logged calls from main threads and working subagents.\">\u003c/p>\u003cdiv id=\"roles\">\u003c/div>\n\u003c/section>\u003csection class=\"panel\">\u003ch2 data-zh=\"优先检查\" data-en=\"What to check first\">\u003c/h2>\u003cdiv id=\"ideas\">\u003c/div>\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2 data-zh=\"高调用任务\" data-en=\"Tasks with the most calls\">\u003c/h2>\u003cp id=\"coverage\">\u003c/p>\u003c/div>\u003cspan class=\"small\" data-zh=\"按根任务合并 · 最多 10 条\" data-en=\"Grouped by root task · Top 10\">\u003c/span>\u003c/div>\u003cdiv id=\"tasks\">\u003c/div>\n\u003cp class=\"hint\" data-zh=\"任务编号只在本报告中有效。各任务可能重叠，额度快照反映同期账号变化，不能全部归到单个任务。推理强度取出现最多的一档。\" data-en=\"Task IDs apply only to this report. Tasks may overlap, so account-wide changes in quota cannot be attributed to a single task. Effort shows the most frequent setting.\">\u003c/p>\u003c/section>\n\u003cdiv class=\"pair\">\u003csection class=\"panel\">\n  \u003ch2 data-zh=\"额度表记录\" data-en=\"Quota snapshots\">\u003c/h2>\n  \u003cp data-zh=\"按日志里的重置时间分组。可切换窗口查看实际观测值。\" data-en=\"Switch windows to see observations grouped by the logged reset time.\">\u003c/p>\u003cnav id=\"windows\">\u003c/nav>\u003cdiv id=\"meter\">\u003c/div>\n\u003c/section>\u003csection class=\"panel\">\n  \u003ch2 data-zh=\"推理强度与使用节奏\" data-en=\"Reasoning effort and activity\">\u003c/h2>\n  \u003cp data-zh=\"运行复杂任务时，高强度与高调用数可能同时出现。\" data-en=\"Complex tasks can involve both higher effort and more calls.\">\u003c/p>\u003cdiv id=\"effort\">\u003c/div>\n\u003c/section>\u003c/div>\n\u003csection class=\"panel\">\u003ch2 data-zh=\"文件覆盖与口径\" data-en=\"Coverage and methodology\">\u003c/h2>\u003cdiv id=\"audit\">\u003c/div>\u003c/section>\n\u003cfooter data-zh=\"TraceDelta 1.2　·　本地离线报告　·　不含会话正文、项目路径、账号或原始 ID。汇总时间与用量仍属私人数据。\" data-en=\"TraceDelta 1.2 · Offline report · No conversation text, project paths, account details or original IDs. Timestamps and usage totals may still be sensitive.\">\u003c/footer>\n\u003c/main>\n\u003cscript id=\"payload\" type=\"application/json\">/*PAYLOAD*/\u003c/script>\n\u003cscript>/*RENDER*/\u003c/script>\n\u003c/body>\n\u003c/html>\n","*{box-sizing:border-box}\n:root{--ink:#13312c;--dim:#5f746e;--border:#dfe8e4;--green:#14856b;--blue:#6887c4;--gold:#d49639;--paper:#f3f6f4;--mint:#e8f6ef}\nbody{margin:0;color:var(--ink);background:var(--paper);font:14px/1.6 -apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",Arial,sans-serif;font-variant-numeric:tabular-nums}\n.wrap{width:min(1250px,93%);margin:auto}header{background:#11372f;color:white}.top,.brand,.intro,.flex,.head,nav,.legend,.split,.chartrow,.meta{display:flex;align-items:center;gap:12px}.top{height:70px}.brand{font-size:22px;font-weight:700;letter-spacing:-.9px}.brand svg{width:35px}\n.label{font:11px ui-monospace,monospace;letter-spacing:1.8px;color:#acd1c3;border-left:1px solid #557c71;padding-left:18px;margin-left:7px}\nbutton{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;white-space:nowrap}\nbutton:focus-visible{outline:3px solid #50ab97;outline-offset:2px}\n#reportLang,#print{padding:7px 12px;border-radius:8px;background:#11372f;color:#caf5e1;border:1px solid #557f72;font:inherit;font-size:13px}\n#reportLang{margin-left:auto;cursor:pointer;color-scheme:dark;min-width:0;max-width:40vw}\n#reportLang:focus-visible{outline:3px solid #50ab97;outline-offset:2px}\n.flex{flex-wrap:wrap}#badge{white-space:nowrap}\nh1,h2,h3,p{margin:0}h1{font-size:31px;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:15px}\np,.small,.right,footer{font-size:13px;color:var(--dim)}.intro{justify-content:space-between;margin:26px 0 21px}.intro p{font-size:14px}.right{text-align:right}.right strong{font-size:15px;color:var(--ink)}\n#badge{background:#e1eee7;color:#15705a;border-radius:6px;font-size:12px;padding:3px 9px}\n#badge.example{color:#804f15;background:#ffebcf}\n.summary,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:17px}\n.panel,.card{border-radius:17px;background:white;border:1px solid var(--border);min-width:0;box-shadow:0 2px 4px #1d423509}\n.panel{padding:22px 24px;margin-bottom:17px}.card{padding:17px 21px}.card b{display:block;font-size:clamp(23px,2.4vw,33px);line-height:1.4;letter-spacing:-.9px}\n.card:first-child{background:#115e4e;color:white;border-color:#115e4e}.card:first-child p{color:#d0efe2}.card p:last-child{font-size:12px}\n.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.pair .panel{margin:0}.head,.split{justify-content:space-between}.head{flex-wrap:wrap}\nnav{padding:4px;gap:1px;border-radius:10px;background:#eff3f1;width:fit-content;flex-wrap:wrap}\nnav button{font-size:13px;padding:6px 13px;color:var(--dim);border-radius:7px}.active{background:white;color:#086853;font-weight:650;box-shadow:0 1px 5px #345a5321}\n.chartrow{align-items:stretch;gap:22px;margin-top:18px}.left{min-width:0;flex:1}.legend{gap:20px;color:var(--dim);font-size:12px;flex-wrap:wrap}\n.legend>span:before,.point{content:\"\";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--green);margin-right:6px}\n.legend>span+span:before{background:var(--blue)}.legend label{cursor:pointer}.legend input{vertical-align:-2px;margin:0 5px 0 0;accent-color:var(--gold)}\n#chart{position:relative;height:219px;margin:20px 4px 0 43px}.gridline{position:absolute;border-top:1px dashed #dfe8e5;width:100%;height:0}.gridline span{position:absolute;top:-10px;right:calc(100% + 10px);font-size:11px;color:var(--dim)}\n.bars{display:flex;position:absolute;inset:0 0 27px}.bar{position:relative;min-width:0;flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;border-radius:6px;padding:0}\n.bar:hover,.bar.selected{background:#dfeee8}.bar i{display:block;width:64%;max-width:30px;flex:none}.bar i:first-child{border-radius:4px 4px 0 0}\n.bar small{position:absolute;top:calc(100% + 6px);font-size:11px;color:var(--dim)}.bar.selected small{font-weight:700;color:#075744}\naside{border-radius:13px;background:#f0f7f3;padding:15px 18px;flex:0 0 242px}\naside strong{font-size:24px;letter-spacing:-.65px}aside .split{margin:7px 0;font-size:13px}\n.breakdown{padding:13px 0 9px;border-bottom:1px solid var(--border)}.split{gap:6px}.split>span:last-child{text-align:right}\n.line{height:6px;background:#eff3f1;border-radius:6px;margin:7px 0}.line i{height:100%;border-radius:6px;display:block}\n.tip{display:grid;grid-template-columns:26px 1fr;gap:13px;margin-top:17px}.tip>b{border-radius:7px;padding-top:3px;text-align:center;background:var(--mint);color:#126451;height:26px;font-weight:650;font-size:13px}\n.tip p{margin-top:3px}.hint{font-size:12px;margin-top:13px}.scroll{overflow:auto;max-height:470px;margin:14px -6px 0}\ntable{width:100%;border-spacing:0;white-space:nowrap;font-size:13px}th,td{padding:10px 11px;text-align:right;border-bottom:1px solid #eaf0ed}th{position:sticky;top:0;background:#f3f7f5;font-size:12px;font-weight:550;color:var(--dim)}th:first-child,td:first-child{text-align:left}\ntd b{font-weight:650}tr:hover td{background:#f4faf7}\n#windows{margin-top:13px}.alert{color:#ad5428;font-weight:600}\n#error,.note{background:#edf7f1;padding:12px 15px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.8}\n#audit p{margin-top:8px;line-height:1.8}.meta{flex-wrap:wrap;margin:12px 0}.meta span{background:#f0f4f2;padding:5px 11px;border-radius:8px;font-size:13px}\nfooter{margin:22px 0 38px;text-align:center;font-size:12px}\n@media(max-width:940px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,1fr)}.chartrow{flex-direction:column}.panel{padding:17px}.card{padding:13px}.right{display:none}aside{flex:auto}.label{display:none}}\n@media(max-width:590px){.top{gap:7px}.brand svg{width:26px}.brand{gap:5px}#print,#reportLang{padding:6px;font-size:12px}.intro p{overflow-wrap:anywhere}.wrap{width:93%}.top{height:58px}h1{font-size:24px}h2{font-size:17px}.intro{margin:17px 0}.intro p{font-size:12px}.summary,.pair{gap:9px;margin-bottom:10px}.card b{font-size:22px}.card p:last-child{font-size:11px}.panel{margin-bottom:11px;padding:15px}.brand{font-size:19px}nav button{font-size:12px;padding:6px 8px}.legend{gap:10px}.head{gap:10px}.chartrow{gap:10px}.bar small{font-size:10px}.bar i{width:72%}.flex{gap:7px}#chart{margin-left:35px;margin-right:10px}.bar:first-child small{left:0}.bar:last-child small{right:0}}\n@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#print,#reportLang{display:none}.scroll{max-height:none;overflow:visible}.panel,.summary{break-inside:avoid}.pair{display:block}.wrap{width:99%}.panel{box-shadow:none}th,td{padding:6px;font-size:11px}th{position:static}table{white-space:normal}th,td{padding:5px 3px;font-size:10px;overflow-wrap:anywhere}.panel{padding:11px}#tasks table{table-layout:fixed}#tasks th:first-child{width:6%}#tasks th:nth-child(2){width:19%}#tasks th:nth-child(3){width:7%}#tasks th:last-child{width:12%}#tasks td{font-size:9px}.intro .right{display:block}.pair .panel{margin:0 0 12px}.top{height:44px}}\n","(() => {\n  'use strict';\n  const $=id=>document.getElementById(id), el=(id,html)=>{$(id).innerHTML=html};\n  const d=JSON.parse($('payload').textContent), work=d.work;\n  const language=$('reportLang');\n  language.value=document.documentElement.dataset.lang;\n  let en=false, names, rn, metric='n',pos=0,review=false,selectedWindow='week';\n  const t=(zh,english)=>en?english:zh;\n  const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});\n  const pct=(a,b)=>b?fmt(a/b*100)+'%':'—';\n  const tiny=n=>n>=1e9?fmt(n/1e9)+'B':n>=1e6?fmt(n/1e6)+'M':n>=1e3?fmt(n/1e3)+'k':fmt(n);\n  const short=n=>en?tiny(n):n>=1e8?fmt(n/1e8)+' 亿':n>=1e4?fmt(n/1e4)+' 万':fmt(n);\n  const calls=n=>fmt(n)+t(' 次',n===1?' call':' calls');\n  const local=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');\n  const when=t=>local(t).slice(5,16),size=n=>n>=1e9?fmt(n/1e9)+' GB':fmt(n/1e6)+' MB';\n  const effort=k=>['minimal','low','medium','high','xhigh','ultra','max','none'].includes(k)?k:t('其他或未知','Other or unknown');\n  const colors=['var(--green)','var(--blue)','var(--gold)'];\n  const point=i=>'\u003cspan class=\"point\" style=\"background:'+colors[i]+'\">\u003c/span>';\n  const row=(a,b)=>'\u003cdiv class=\"split\">\u003cspan>'+a+'\u003c/span>\u003cspan>'+b+'\u003c/span>\u003c/div>';\n  const line=(n,max,color)=>'\u003cdiv class=\"line\">\u003ci style=\"background:'+color+';width:'+(max?Math.min(n/max*100,100):0)+'%\">\u003c/i>\u003c/div>';\n  const table=(heads,lines)=>'\u003cdiv class=\"scroll\">\u003ctable>\u003cthead>\u003ctr>'+heads.map(h=>'\u003cth>'+h+'\u003c/th>').join('')+'\u003c/tr>\u003c/thead>\u003ctbody>'+lines.map(items=>'\u003ctr>'+items.map(v=>'\u003ctd>'+v+'\u003c/td>').join('')+'\u003c/tr>').join('')+'\u003c/tbody>\u003c/table>\u003c/div>';\n  function summary(){\n    $('badge').textContent=d.demo?t('虚构示例','Synthetic demo'):t('本机数据','Local data');\n    $('badge').className=d.demo?'example':'';\n    $('period').textContent=local(d.start)+' — '+local(d.end)+' · UTC+8';\n    $('count').textContent=fmt(d.threads)+t(' 个工作线程　/　',' work threads / ')+fmt(d.roots)+t(' 个根任务',' root tasks');\n    el('summary',Object.entries(names).map(([k,n],i)=>'\u003cdiv class=\"card\">\u003cp>'+n+(i?t(' · token',' · tokens'):t(' · 次',''))+'\u003c/p>\u003cb title=\"'+fmt(work[k])+'\">'+(i?short(work[k]):fmt(work[k]))+'\u003c/b>\u003cp>'+t('近 7 天占 ','Last 7 days · ')+pct(d.recent7[k],work[k])+'\u003c/p>\u003c/div>').join(''));\n  }\n  function nav(id,entries,key,go){\n    el(id,entries.map(([k,v])=>'\u003cbutton data-key=\"'+k+'\" class=\"'+(k===key?'active':'')+'\" aria-pressed=\"'+(k===key)+'\">'+v+'\u003c/button>').join(''));\n    for(const b of $(id).children)b.onclick=()=>go(b.dataset.key);\n  }\n  const value=x=>x.work[metric]+(review?x.roles[2][metric]:0);\n  const peak=()=>d.daily.reduce((i,x,j,a)=>value(x)>value(a[i])?j:i,0);\n  function select(i){\n    pos=i;\n    const v=d.daily[pos];\n    const measure=metric==='n'?t('调用','calls'):names[metric];\n    const share=pct(v.work[metric],work[metric]);\n    el('focus','\u003ch3>'+v.day+(v.partial?t(' · 部分时段',' · Partial day'):'')+(pos===peak()&&value(v)>0?t(' · 峰值',' · Peak'):'')+'\u003c/h3>\u003cstrong>'+fmt(value(v))+'\u003c/strong> '+measure+\n      v.roles.map((r,j)=>row(point(j)+rn[j],fmt(r[metric]))).join('')+\n      '\u003cp class=\"hint\">'+(value(v)?t('工作'+measure+'占 30 天的 '+share+'。','Share of the 30-day work total · '+share+'. '):t('该日没有对应记录。','No matching records for this day. '))+\n      (review?t('已叠加审核。','Bars include reviews.'):t('审核单列，未计入柱高。','Bars exclude reviews.'))+'\u003c/p>');\n    for(const [j,b] of [...$('chart').querySelectorAll('button')].entries()){\n      b.classList.toggle('selected',j===pos);b.setAttribute('aria-pressed',String(j===pos));\n    }\n  }\n  function draw(){\n    nav('metrics',Object.entries({...names,n:t('调用次数','Calls')}),metric,k=>{metric=k;pos=peak();draw()});\n    const top=Math.max(1,...d.daily.map(value)),unit=10**Math.floor(Math.log10(top/4)),max=Math.ceil(top/4/unit)*unit*4;\n    const guides=Array.from({length:5},(_,i)=>'\u003cdiv class=\"gridline\" style=\"bottom:calc('+i*25+'% + '+(27*(1-i/4))+'px)\">\u003cspan>'+tiny(max*i/4)+'\u003c/span>\u003c/div>');\n    const bars=d.daily.map((v,i)=>{\n      const text=v.day+' · '+fmt(value(v))+' '+(metric==='n'?t('调用','calls'):names[metric]);\n      return '\u003cbutton class=\"bar\" title=\"'+text+'\" aria-label=\"'+text+'\">'+[2,1,0].filter(j=>(review||j\u003c2)&&v.roles[j][metric]).map(j=>'\u003ci style=\"height:'+v.roles[j][metric]/max*100+'%;background:'+colors[j]+'\">\u003c/i>').join('')+\n      (i%(innerWidth\u003c620?6:3)===0?'\u003csmall>'+v.day.slice(5).replace('-','/')+'\u003c/small>':'')+'\u003c/button>';\n    });\n    el('chart',guides.join('')+'\u003cdiv class=\"bars\">'+bars.join('')+'\u003c/div>');\n    [...$('chart').querySelectorAll('button')].forEach((b,j)=>{b.onclick=()=>select(j);b.onfocus=()=>select(j)});\n    select(pos);\n  }\n  function roles(){\n    el('roles',d.roles.map((v,i)=>'\u003cdiv class=\"breakdown\">'+row(point(i)+'\u003cb>'+rn[i]+'\u003c/b>',calls(v.n)+' · '+(i===2?t('单列','separate'):pct(v.n,work.n)))+line(v.n,i===2?d.all.n:work.n,colors[i])+\n      '\u003cp>'+t('新增输入 ','Fresh input ')+short(v.fresh)+t('　读取 ',' · Cached ')+short(v.read)+t('　输出 ',' · Output ')+short(v.out)+'\u003c/p>\u003c/div>').join('')+\n      '\u003cp class=\"hint\">'+t('主会话与子代理按工作调用计算占比。审核条形按全部 '+fmt(d.all.n)+' 条记录计算。是否扣减订阅额度由服务端决定。',\n      'Main threads and subagents use work calls as the denominator. The review bar uses all '+fmt(d.all.n)+' records. The service determines how calls count toward your quota.')+'\u003c/p>');\n  }\n  function recommendations(){\n    const fresh=pct(d.gaps.fresh,work.fresh), heavy=pct(d.heavyCalls,work.n),\n      agentInput=pct(d.roles[1].fresh,work.fresh),agentOutput=pct(d.roles[1].out,work.out);\n    const ideas=[\n      [t('先检查长时间中断后的上下文','Check the first call after a break'),\n        t('同一线程间隔至少 4 小时后恢复 '+fmt(d.gaps.n)+' 次，占新增输入 '+fresh+'。其中 '+fmt(d.bursts.n)+' 次单次新增至少 5 万。4 小时仅用于筛查，不代表会话过长。下次可用简短交接摘要做对照。',\n          'Resuming a thread after at least 4 hours accounted for '+calls(d.gaps.n)+' and '+fresh+' of fresh input. Of these, '+fmt(d.bursts.n)+' used at least 50,000 fresh tokens each. The gap flags calls for review. It does not measure context length. Try a short handoff and compare.')],\n      [t('为长任务设置阶段检查点','Set checkpoints for large tasks'),\n        t(fmt(d.heavy)+' 个任务各调用至少 100 次，合计占工作调用 '+heavy+'。先试跑一个样本，再批量执行。重复读取前核对已有结果。',\n          'Tasks with 100 or more calls ('+fmt(d.heavy)+') accounted for '+heavy+' of work calls. Try one sample before a full batch and reuse results where possible.')],\n      [t('把并行工作拆成互不重复的部分','Divide parallel work by scope'),\n        t('工作子代理贡献 '+agentInput+' 的新增输入和 '+agentOutput+' 的输出。优先给不同代理分配独立材料和明确范围。',\n          'Subagents accounted for '+agentInput+' of fresh input and '+agentOutput+' of output. Give each agent a distinct set of materials and a clear scope.')]\n    ];\n    el('ideas',ideas.map(([h,p],i)=>'\u003cdiv class=\"tip\">\u003cb>0'+(i+1)+'\u003c/b>\u003cdiv>\u003ch3>'+h+'\u003c/h3>\u003cp>'+p+'\u003c/p>\u003c/div>\u003c/div>').join(''));\n  }\n  function tasks(){\n    $('coverage').textContent=t('有根任务标识的工作调用占 '+pct(d.mapped,work.n)+'，缺失标识的记录仍计入工作总数。',\n      pct(d.mapped,work.n)+' of work calls have a root task ID. Totals include those without IDs.');\n    const heads=t(['编号','首末调用 · 北京时间','调用','子代理调用','新增输入','缓存读取','输出','主要强度','同期周表'],\n      ['ID','First to last · UTC+8','Calls','Subagent calls','Fresh input','Cache reads','Output','Effort','Weekly quota']);\n    el('tasks',d.top.length?table(heads,d.top.map((v,i)=>[\n      '\u003cb>T'+String(i+1).padStart(2,'0')+'\u003c/b>',when(v.start)+' → '+(when(v.start).slice(0,5)===when(v.end).slice(0,5)?when(v.end).slice(-5):when(v.end)),\n      '\u003cb>'+fmt(v.work.n)+'\u003c/b>',fmt(v.sub.n),fmt(v.work.fresh),short(v.work.read),fmt(v.work.out),effort(v.effort),v.meter?v.meter.join('% → ')+'%':'—'\n    ])):'\u003cp class=\"note\">'+t('这批数据没有根任务标识。','These records have no root task IDs.')+'\u003c/p>');\n  }\n  function meters(k){\n    selectedWindow=k;\n    const v=k==='five'?d.five:d.week,hit=v.filter(x=>x.max>=100);\n    nav('windows',[['week',t('周窗口','Weekly')],['five',t('5 小时窗口','5 hours')]],k,meters);\n    const reached=t(v.length+' 个观测窗口，'+hit.length+' 个曾显示达到 100%。',hit.length+' of '+v.length+' observed windows reached 100%.');\n    const heads=t(['首次观测','末次观测','首值 → 末值','最高值'],['First seen','Last seen','First → last','Peak']);\n    el('meter',v.length?'\u003cdiv class=\"note\">'+reached+'\u003c/div>'+table(heads,v.slice().reverse().map(x=>[when(x.start),when(x.end),x.first+'% → '+x.last+'%','\u003cb class=\"'+(x.max>=100?'alert':'')+'\">'+x.max+'%\u003c/b>'])):'\u003cp class=\"note\">'+t('没有对应额度快照，无法推断额度变化。','No matching quota snapshots. Changes cannot be inferred.')+'\u003c/p>');\n  }\n  function activity(){\n    const heads=t(['窗口','工作调用','新增输入','输出'],['Period','Work calls','Fresh input','Output']);\n    el('effort',d.efforts.map(v=>'\u003cdiv style=\"margin-top:11px\">'+row('\u003cb>'+effort(v.key)+'\u003c/b>',calls(v.n)+' · '+pct(v.n,work.n))+line(v.n,work.n,colors[0])+'\u003c/div>').join('')+\n      table(heads,[[t('前 15 天','First 15 days'),d.previous],[t('后 15 天','Last 15 days'),d.recent],[t('近 7 天','Last 7 days'),d.recent7]].map(([name,a])=>[name,fmt(a.n),short(a.fresh),short(a.out)]))+\n      '\u003cp class=\"hint\">'+t('近 7 天包含在后 15 天内。强度分布描述使用习惯，不能据此测算降档能节省多少额度。','The last 7 days are part of the last 15 days. Effort shares alone cannot predict savings from a lower setting.')+'\u003c/p>');\n  }\n  function coverage(){\n    const io=d.io,s=d.parser,bad=Math.max(0,s.invalid-io.oversizedIgnored);\n    const tags=[\n      fmt(io.files)+t(' 份文件',io.files===1?' file':' files'),\n      fmt(io.compressed)+t(' 份压缩',' compressed'),\n      io.bytes?t('读取 ','Read ')+size(io.bytes):t('内置样例','Built-in demo'),\n      io.biggest?t('最大文件 ','Largest file ')+size(io.biggest):'',\n      fmt(s.inheritedHeaders)+t(' 个继承头已排除',' inherited headers excluded'),\n      fmt(s.duplicates)+t(' 条重复或重叠快照',' duplicate or overlapping snapshots')\n    ];\n    const notes=[\n      t('扫描统计覆盖整批文件。窗口按事件时间左闭右开，首尾日可能不完整。主会话与工作子代理合计为工作量，自动审核单列。超长行 '+s.oversized+' 条，已识别非用量 '+io.oversizedIgnored+' 条。另有 '+bad+' 条异常或无法确认，可能影响完整性。',\n        'Scan counts cover all selected files. Event times include the start and exclude the end. The first and last days may be partial. Work combines main threads and working subagents. Reviews are separate. Of '+s.oversized+' oversized lines, '+io.oversizedIgnored+' were unrelated to usage. Invalid or unclassified lines ('+bad+') can affect coverage.'),\n      t('新增输入为输入减缓存读取，输出已包含推理。中断按同线程上一次可见调用计算，缺失的历史无法还原。旧格式累计差可能代表多次调用。混合格式同线程优先逐响应，可能缺少早期片段。',\n        'Fresh input excludes cached reads. Output includes reasoning. Gaps use the previous visible call in the same thread. Missing history cannot be reconstructed. Older cumulative deltas can represent multiple calls. When formats overlap, per-response records take precedence and earlier segments may be missing.'),\n      t('周表和 5 小时表取本地快照。重置时间相差 120 秒以内按同一窗口汇总，不跨窗口相加。快照受并行任务、其他设备、重置与更新延迟影响。Token 与真实扣费不等价。',\n        'Weekly and 5-hour snapshots use logged reset times. Resets within 120 seconds form a single window. Percentages are never added across windows. Concurrent tasks, other devices, resets and delays can affect readings. Token counts cannot establish actual charges.')\n    ];\n    el('audit','\u003cdiv class=\"meta\">'+tags.filter(Boolean).map(x=>'\u003cspan>'+x+'\u003c/span>').join('')+'\u003c/div>'+notes.map(s=>'\u003cp>'+s+'\u003c/p>').join(''));\n  }\n  function render(){\n    const browser=navigator.languages?.[0]||navigator.language||'en';\n    en=language.value==='auto'?!/^zh(?:[-_]|$)/i.test(browser):language.value==='en';\n    document.documentElement.lang=t('zh-CN','en');\n    document.title=t('TraceDelta · Codex 30 天复盘','TraceDelta · Codex 30-day report');\n    for(const node of document.querySelectorAll('[data-zh]'))node.textContent=t(node.dataset.zh,node.dataset.en);\n    $('metrics').setAttribute('aria-label',t('趋势指标','Trend metric'));\n    $('windows').setAttribute('aria-label',t('额度窗口','Quota window'));\n    names=t({n:'工作调用',fresh:'新增输入',read:'缓存读取',out:'模型输出'},\n            {n:'Work calls',fresh:'Fresh input',read:'Cache reads',out:'Output'});\n    rn=t(['主会话','工作子代理','自动审核'],['Main threads','Subagents','Automated reviews']);\n    summary();draw();roles();recommendations();tasks();meters(selectedWindow);activity();coverage();\n  }\n  $('print').onclick=()=>window.print();\n  $('reviews').onchange=e=>{review=e.target.checked;pos=peak();draw()};\n  language.onchange=render;\n  window.addEventListener('languagechange',()=>{if(language.value==='auto')render()});\n  window.addEventListener('resize',draw);\n  pos=peak();\n  render();\n})();\n",data,lang);
+// The UI language lives only in this tab. Usage data and imported strings never
+// enter the translation table. Bind static labels before the first render.
+(() => {
+  'use strict';
+  const options = ['auto', 'zh', 'en'];
+  const listeners = new Set();
+  function detect(browser = globalThis.navigator) {
+    const primary = browser?.languages?.[0] || browser?.language || '';
+    return /^zh(?:[-_]|$)/i.test(primary) ? 'zh' : 'en';
+  }
+  let preference = 'auto', lang = detect();
+  const t = (zh, en) => lang === 'zh' ? zh : en;
+  const doc = globalThis.document;
+  const control = doc?.getElementById('language');
+  const staticLabels = doc ? [...doc.querySelectorAll('[data-zh][data-en]')] : [];
+  const accessible = doc ? [...doc.querySelectorAll('[data-aria-zh][data-aria-en]')] : [];
+  function paint() {
+    if (!doc) return;
+    doc.documentElement.lang = t('zh-CN', 'en');
+    doc.title = 'TraceDelta · ' + t('编程助手用量复盘', 'Coding assistant usage');
+    for (const item of staticLabels) item.textContent = t(item.dataset.zh, item.dataset.en);
+    for (const item of accessible) item.setAttribute('aria-label', t(item.dataset.ariaZh, item.dataset.ariaEn));
+    if (control) {
+      control.value = preference;
+      control.title = t('显示语言 · 跟随浏览器时使用首选语言', 'Language · Auto follows your browser');
+      control.options[0].textContent = t('自动 · 中文', 'Auto · English');
+    }
+  }
+  function select(value) {
+    if (!options.includes(value)) return;
+    preference = value;
+    const next = value === 'auto' ? detect() : value;
+    const changed = lang !== next;
+    lang = next;
+    paint();
+    if (changed) for (const notify of listeners) notify(lang);
+  }
+  globalThis.TDLocale = Object.freeze({
+    get lang() { return lang; },
+    get preference() { return preference; },
+    t, detect, select,
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+  });
+  control?.addEventListener('change', () => select(control.value));
+  globalThis.addEventListener?.('languagechange', () => {
+    if (preference === 'auto') select('auto');
+  });
+  paint();
+})();
+
 // TraceDelta · 输入仅限用户选择的 JSONL。每一行只提取白名单字段。
 (() => {
   'use strict';
@@ -1033,19 +1119,20 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
 
 (() => {
   'use strict';
+  const localize=(zh,en)=>globalThis.TDLocale?.lang==='en'?en:zh;
   const allowed = /\.(?:jsonl|ndjson)(?:\.(?:zst|zstd|gz|gzip))?$/i;
   async function* chunks(file,progress,check){
     const block=1024*1024;
     for(let i=0;i<file.size;i+=block){
       check();
       const b=new Uint8Array(await file.slice(i,i+block).arrayBuffer());
-      if(b.length!==Math.min(block,file.size-i))throw Error('文件读取不完整');
+      if(b.length!==Math.min(block,file.size-i))throw Error(localize('文件读取不完整','The file could not be read completely.'));
       await progress(b.length);
       yield b;
     }
   }
   async function* gzip(input){
-    if(typeof DecompressionStream==='undefined')throw Error('请使用支持 gzip 的现代浏览器。');
+    if(typeof DecompressionStream==='undefined')throw Error(localize('请使用支持 gzip 的现代浏览器。','Use a modern browser that supports gzip.'));
     const it=input[Symbol.asyncIterator]();
     const stream=new ReadableStream({
       async pull(controller){const p=await it.next();if(p.done)controller.close();else controller.enqueue(p.value)},
@@ -1057,7 +1144,7 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   }
   async function load(list,check=()=>{},progress=()=>{}){
     const files=list.filter(f=>allowed.test(f.name));
-    if(!files.length)throw Error('请选择 .jsonl 或 .ndjson，会话日志也可以用 Zstandard 或 gzip 压缩。');
+    if(!files.length)throw Error(localize('请选择 .jsonl 或 .ndjson，会话日志也可以用 Zstandard 或 gzip 压缩。','Choose .jsonl or .ndjson logs, optionally compressed with Zstandard or gzip.'));
     const size=files.reduce((s,f)=>s+f.size,0);
     const parser=TDParser.create({detail:true});
     const io={files:files.length,compressed:0,bytes:size,expanded:0,biggest:0,oversizedIgnored:0,maxLineBytes:0};
@@ -1081,11 +1168,14 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
         io.oversizedIgnored+=stat.oversizedIgnored;io.maxLineBytes=Math.max(io.maxLineBytes,stat.maxLineBytes);
       }catch(e){
         check();
-        throw Error('第 '+(i+1)+' 个文件读取失败。'+(compressed?'请核对压缩格式、完整性和解码窗口。':'请检查本地文件权限。')+' 已保留上一批结果。');
+        const tip=compressed?localize('请核对压缩格式、完整性和解码窗口。','Check the compression format, file integrity and decoder window size.')
+          :localize('请检查本地文件权限。','Check local file permissions.');
+        throw Error(localize('第 '+(i+1)+' 个文件读取失败。'+tip+' 已保留上一批结果。',
+          'Could not read file '+(i+1)+'. '+tip+' The previous results are unchanged.'));
       }
     }
     check();
-    if(samples&&samples!==files.length)throw Error('请分开导入示例和其他日志。');
+    if(samples&&samples!==files.length)throw Error(localize('请分开导入示例和其他日志。','Import the demo and your other logs in separate batches.'));
     return {parsed:parser.finish(),io,samples,skipped:list.length-files.length};
   }
   globalThis.TDBrowser={load};
@@ -1094,7 +1184,15 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
 (() => {
   'use strict';
   const HOUR=3600000, DAY=24*HOUR;
-  const names={fresh:'新增输入',read:'缓存读取',write:'缓存写入',output:'输出',total:'总用量'};
+  // Resolve text at render/export time. Comparison keys and the team format stay language-neutral.
+  const localize=(zh,en)=>globalThis.TDLocale?.lang==='en'?en:zh;
+  const names={
+    get fresh(){return localize('新增输入','Fresh input')},
+    get read(){return localize('缓存读取','Cache reads')},
+    get write(){return localize('缓存写入','Cache writes')},
+    get output(){return localize('输出','Output')},
+    get total(){return localize('总用量','Total usage')}
+  };
   const keys=Object.keys(names);
   const count=(r,k)=> k==='fresh'?r.input+r.write:k==='total'?r.input+r.write+r.read+r.output:r[k];
   const blank=()=>({n:0,input:0,write:0,read:0,output:0,agents:0,reviews:0});
@@ -1104,9 +1202,9 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     t.reviews+=group?r.reviews:Number(r.role==='review');
     for (const k of ['input','read','write','output']) {
       t[k]+=r[k];
-      if (!Number.isSafeInteger(t[k])||t[k]<0) throw Error('用量数字超出安全范围，请检查日志。');
+      if (!Number.isSafeInteger(t[k])||t[k]<0) throw Error(localize('用量数字超出安全范围，请检查日志。','A token count is outside the safe range. Check your logs.'));
     }
-    if (!Number.isSafeInteger(count(t,'total'))) throw Error('用量合计超出安全范围。');
+    if (!Number.isSafeInteger(count(t,'total'))) throw Error(localize('用量合计超出安全范围。','The token total exceeds the safe integer limit.'));
   }
   const ratio=(a,b)=>b?a/b:null;
   const pct=(a,b)=>a?(b-a)/a:null;
@@ -1142,8 +1240,8 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   }
   function compare(rows,c){
     const groups=new Map(), a=blank(), b=blank(), events=[];
-    if(c.mode==='version'&&c.a===c.b)throw Error('请选两个不同的版本。');
-    if(c.mode==='time'&&(!Number.isFinite(c.pivot)||!c.hours))throw Error('请设置分界时间。');
+    if(c.mode==='version'&&c.a===c.b)throw Error(localize('请选两个不同的版本。','Choose two different versions.'));
+    if(c.mode==='time'&&(!Number.isFinite(c.pivot)||!c.hours))throw Error(localize('请设置分界时间。','Choose a time boundary.'));
     for(const r of rows){
       const side=select(r,c);
       if(!side)continue;
@@ -1184,50 +1282,50 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     return slots;
   }
   function scope(provider,c,demo){
-    if(!['Claude Code','Codex'].includes(provider)||typeof demo!=='boolean')throw Error('未知数据源');
+    if(!['Claude Code','Codex'].includes(provider)||typeof demo!=='boolean')throw Error(localize('未知数据源','Unknown data source.'));
     const review=provider==='Codex'?{includeAudit:c.includeAudit===true}:{};
     if(c.mode==='version'&&versionOk(c.a)&&versionOk(c.b)&&c.a!==c.b)return {provider,demo,...review,mode:c.mode,a:c.a,b:c.b};
     if(c.mode==='time'&&Number.isSafeInteger(c.pivot)&&c.pivot>0&&c.pivot<32503680000000&&[1,5,24,72,168,336,360,720].includes(c.hours))
       return {provider,demo,...review,mode:c.mode,pivot:c.pivot,hours:c.hours};
-    throw Error('请使用标准版本号或选择按时间对比。');
+    throw Error(localize('请使用标准版本号或选择按时间对比。','Use standard version numbers or compare by time.'));
   }
   function labels(c){
     const fmt=t=>iso(t).replace('T',' ');
     return c.mode==='version'?[c.a,c.b]:[fmt(c.pivot-c.hours*HOUR)+' → '+fmt(c.pivot),fmt(c.pivot)+' → '+fmt(c.pivot+c.hours*HOUR)];
   }
-  const check=(v,limit=1e13)=>{if(!Number.isSafeInteger(v)||v<0||v>limit)throw Error('汇总数字无效');return v};
+  const check=(v,limit=1e13)=>{if(!Number.isSafeInteger(v)||v<0||v>limit)throw Error(localize('汇总数字无效','The summary contains an invalid number.'));return v};
   function compact(t){
     const z=blank();
     for(const key in z)z[key]=check(t[key]);
-    if(!z.n||z.agents+z.reviews>z.n||count(z,'total')<1)throw Error('需要两侧均有用量的汇总');
+    if(!z.n||z.agents+z.reviews>z.n||count(z,'total')<1)throw Error(localize('需要两侧均有用量的汇总','Both sides of the comparison need usage data.'));
     return z;
   }
   // Allowlist fields at BOTH boundaries. Never serialize originals, row labels or open text.
   function pack(c,s){
     const cfg=scope(c.provider,c,c.demo), a=compact(s.a),b=compact(s.b);
-    if((a.reviews||b.reviews)&&!cfg.includeAudit)throw Error('自动审核统计与汇总设置不一致。');
+    if((a.reviews||b.reviews)&&!cfg.includeAudit)throw Error(localize('自动审核统计与汇总设置不一致。','Automated review counts conflict with the summary settings.'));
     const covered=check(s.covered,b.n),base=check(s.base,a.n),matched=check(s.matched,Math.min(covered,base));
-    if((!matched&&(covered||base)))throw Error('匹配数异常');
+    if((!matched&&(covered||base)))throw Error(localize('匹配数异常','The matched group count is invalid.'));
     const within={};
     for(const k of keys){
       const d=s.within[k];
-      if(!Number.isFinite(d)||(!matched&&d!==0)||Math.abs(d)>1e15||d>count(b,k)+0.001||d< -count(a,k)*covered-0.001)throw Error('分组数据异常');
+      if(!Number.isFinite(d)||(!matched&&d!==0)||Math.abs(d)>1e15||d>count(b,k)+0.001||d< -count(a,k)*covered-0.001)throw Error(localize('分组数据异常','The group statistics are invalid.'));
       within[k]=Number(d.toFixed(6));
     }
-    if(Math.abs(within.fresh+within.read+within.output-within.total)>0.01)throw Error('汇总不一致');
+    if(Math.abs(within.fresh+within.read+within.output-within.total)>0.01)throw Error(localize('汇总不一致','The summary totals do not add up.'));
     return {format:'TraceDelta/1',cfg,a,b,covered,base,matched,within};
   }
   function merge(files){
-    if(!files.length)throw Error('请选择汇总文件。');
+    if(!files.length)throw Error(localize('请选择汇总文件。','Choose at least one summary file.'));
     const a=blank(),b=blank(),within=Object.fromEntries(keys.map(k=>[k,0])),seen=new Set(),items=[];
     let cfg,matched=0,covered=0,base=0;
     for(const f of files){
-      if(f?.format==='TraceDelta/1' && f.a && f.a.reviews===undefined)throw Error('旧版团队文件没有独立审核统计。请在 1.1 重新导出。');
-      if(f?.format!=='TraceDelta/1'||!f.cfg)throw Error('需要 TraceDelta 导出的 JSON 汇总文件。');
-      if(f.cfg.provider==='Codex'&&typeof f.cfg.includeAudit!=='boolean')throw Error('请在 1.1 重新导出带自动审核设置的汇总。');
+      if(f?.format==='TraceDelta/1' && f.a && f.a.reviews===undefined)throw Error(localize('旧版团队文件没有独立审核统计。请在 1.1 或更高版本重新导出。','This older team file lacks separate review counts. Export it again with TraceDelta 1.1 or later.'));
+      if(f?.format!=='TraceDelta/1'||!f.cfg||!f.a||!f.b||!f.within)throw Error(localize('需要 TraceDelta 导出的 JSON 汇总文件。','Choose a JSON summary exported by TraceDelta.'));
+      if(f.cfg.provider==='Codex'&&typeof f.cfg.includeAudit!=='boolean')throw Error(localize('请在 1.1 或更高版本重新导出带自动审核设置的汇总。','Export the summary again with TraceDelta 1.1 or later to include the automated review setting.'));
       const s=pack(f.cfg,f);
-      if(cfg?.provider==='Codex'&&s.cfg.provider==='Codex'&&cfg.includeAudit!==s.cfg.includeAudit)throw Error('自动审核设置不同，请统一后重新导出。');
-      if(cfg&&JSON.stringify(cfg)!==JSON.stringify(s.cfg))throw Error('请只合并同一工具、同一对比范围的汇总。示例和真实数据须分开。');
+      if(cfg?.provider==='Codex'&&s.cfg.provider==='Codex'&&cfg.includeAudit!==s.cfg.includeAudit)throw Error(localize('自动审核设置不同，请统一后重新导出。','The automated review settings differ. Use the same setting and export again.'));
+      if(cfg&&JSON.stringify(cfg)!==JSON.stringify(s.cfg))throw Error(localize('请只合并同一工具、同一对比范围的汇总。示例和真实数据须分开。','Use summaries with the same tool and comparison range. Keep demo data separate from real data.'));
       cfg=s.cfg;
       const key=JSON.stringify(s);
       if(seen.has(key))continue;
@@ -1240,26 +1338,46 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   }
   function report(c,s){
     const cfg=scope(c.provider,c,c.demo), [x,y]=labels(cfg);
-    const records=s.items?('团队汇总 · '+s.items.length+' 份，已排除 '+s.skipped+' 份相同汇总'):'个人复盘';
-    const out=['# TraceDelta · '+cfg.provider+' · '+records,
-      cfg.demo?'> 示例 · 全部为虚构日志。':' ',
-      '按'+(cfg.mode==='version'?'版本比较，所选版本的记录跨度可能不同。':'时间比较，UTC，包含起点、不含终点。'),
-      ...(cfg.provider==='Codex'?[cfg.includeAudit?'包含自动审核。':'不含自动审核。']:[]),
-      '- A 基准 '+x,'- B 对照 '+y,'',
-      '| 观测项 | A | B | B − A |','|---|---:|---:|---:|'];
+    const records=s.items?localize(
+      '团队汇总 · '+s.items.length+' 份，已排除 '+s.skipped+' 份相同汇总',
+      'Team summary · '+s.items.length+' unique '+(s.items.length===1?'file':'files')+' · '+s.skipped+' duplicate'+(s.skipped===1?'':'s')+' excluded'
+    ):localize('个人复盘','Personal report');
+    const out=['# TraceDelta · '+cfg.provider+' · '+records,''];
+    if(cfg.demo)out.push(localize('> 示例 · 全部为虚构日志。','> Demo · All logs are synthetic.'),'');
+    out.push(cfg.mode==='version'
+      ?localize('按版本比较，所选版本的记录跨度可能不同。','Version comparison. Each version may cover a different length of time.')
+      :localize('按时间比较，UTC，包含起点、不含终点。','Time comparison in UTC. Each interval includes its start and excludes its end.'));
+    if(cfg.provider==='Codex'){
+      out.push('',cfg.includeAudit?localize('包含自动审核。','Automated reviews included.'):localize('不含自动审核。','Automated reviews excluded.'));
+    }
+    out.push('',localize('- A 基准 ','- A · Baseline ')+x,localize('- B 对照 ','- B · Comparison ')+y,'',
+      localize('| 观测项 | A | B | B − A |','| Metric | A | B | B − A |'),'|---|---:|---:|---:|');
     const row=(n,u,v)=>'| '+[n,u,v,v-u].join(' | ')+' |';
-    out.push(row('记录数',s.a.n,s.b.n),row('其中工作子代理',s.a.agents,s.b.agents),row('其中自动审核',s.a.reviews,s.b.reviews));
+    out.push(row(localize('记录数','Records'),s.a.n,s.b.n),
+      row(localize('其中工作子代理','Working subagent records'),s.a.agents,s.b.agents),
+      row(localize('其中自动审核','Automated review records'),s.a.reviews,s.b.reviews));
     const show=keys.filter(k=>cfg.provider!=='Codex'||k!=='write');
     for(const k of show)out.push(row(names[k],count(s.a,k),count(s.b,k)));
-    out.push('','## 总差值拆解（token）','','| 指标 | 记录数变化 | 同组单次变化 | 组合及未匹配 |','|---|---:|---:|---:|');
+    out.push('',localize('## 总差值拆解（token）','## Breakdown of the change in tokens'),'',
+      localize('| 指标 | 记录数变化 | 同组单次变化 | 组合及未匹配 |',
+        '| Metric | Record volume | Per-call change in matched groups | Mix and unmatched groups |'),'|---|---:|---:|---:|');
     for(const k of show){
       const z=explain(s,k);
-      out.push('| '+[names[k],z.volume,z.unit??'不可比',z.mix].join(' | ')+' |');
+      out.push('| '+[names[k],z.volume,z.unit??localize('不可比','Not comparable'),z.mix].join(' | ')+' |');
     }
-    out.push('','按项目目录、模型、代理角色匹配。'+s.matched+' 组。A 覆盖 '+s.base+'/'+s.a.n+'，B 覆盖 '+s.covered+'/'+s.b.n+'。'+(s.items?'各份文件独立匹配，再合计。':''),
-      '以 A 的全局均值计算记录数变化。用 B 的各组记录数加权同组均值差，剩余归入组合及未匹配。仅作描述，不代表版本因果。','',
-      (cfg.provider==='Codex'?'新增输入 = 输入减缓存读取。Codex 未单列缓存写入，旧版累计差可能涵盖多次调用。':'新增输入 = 普通输入 + 缓存写入。')+'总用量 = 新增输入 + 缓存读取 + 输出。缺失的日志未计入。各类型定价可能不同。','',
-      '以上为所选本地记录，无法据此计算订阅扣减或真实账单。若提交支持工单，请服务方核对相应窗口、重置与额外用量。');
+    const coverage=localize(
+      '按项目目录、模型、代理角色匹配。'+s.matched+' 组。A 覆盖 '+s.base+'/'+s.a.n+'，B 覆盖 '+s.covered+'/'+s.b.n+'。',
+      'Matched groups · '+s.matched+'. Groups are matched by project directory, model and agent role. Coverage · A '+s.base+'/'+s.a.n+', B '+s.covered+'/'+s.b.n+'.'
+    );
+    out.push('',coverage+(s.items?localize('各份文件独立匹配，再合计。',' Matching was done separately in each file before combining the results.'):''),
+      '',localize('以 A 的全局均值计算记录数变化。用 B 的各组记录数加权同组均值差，剩余归入组合及未匹配。仅作描述，不代表版本因果。',
+        'The volume effect uses the overall mean in A. The per-call effect weights each matched group’s change in mean usage by its record count in B. The remainder includes changes in group mix and unmatched records. This comparison cannot establish that a version caused the change.'),'',
+      (cfg.provider==='Codex'
+        ?localize('新增输入 = 输入减缓存读取。Codex 未单列缓存写入，旧版累计差可能涵盖多次调用。','Fresh input = input − cache reads. Codex does not report cache writes separately. A delta in older cumulative logs may span several calls. ')
+        :localize('新增输入 = 普通输入 + 缓存写入。','Fresh input = regular input + cache writes. '))+
+      localize('总用量 = 新增输入 + 缓存读取 + 输出。缺失的日志未计入。各类型定价可能不同。','Total usage = fresh input + cache reads + output. Missing records are excluded. Rates may differ by token type.'),'',
+      localize('以上为所选本地记录，无法据此计算订阅扣减或真实账单。若提交支持工单，请服务方核对相应窗口、重置与额外用量。',
+        'Selected local records cannot determine subscription deductions or actual charges. If you contact support, ask the provider to check usage windows, resets and extra usage.'));
     return out.join('\n');
   }
   globalThis.TD={HOUR,DAY,names,keys,count,ratio,pct,hit,defaults,iso,compare,explain,bins,scope,labels,pack,merge,report};
@@ -1345,10 +1463,17 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
 })();
 
 (() => {
-  globalThis.TDTemplate=(html,css,script,data)=>html
-    .replace('/*THEME*/',()=>css)
-    .replace('/*PAYLOAD*/',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
-    .replace('/*RENDER*/',()=>script);
+  globalThis.TDTemplate=(html,css,script,data,lang='auto')=>{
+    // Only these three literals may enter the document attributes.
+    const initial=lang==='zh'||lang==='en'?lang:'auto';
+    return html
+      .replace('/*LANG*/',initial==='zh'?'zh-CN':'en')
+      .replace('/*INITIAL*/',initial)
+      .replace('/*TITLE*/',initial==='zh'?'TraceDelta · Codex 30 天复盘':'TraceDelta · Codex 30-day report')
+      .replace('/*THEME*/',()=>css)
+      .replace('/*PAYLOAD*/',()=>JSON.stringify(data).replace(/</g,'\\u003c'))
+      .replace('/*RENDER*/',()=>script);
+  };
 })();
 
 // Synthetic fixtures only. No prompts, local files, or account data are read.
@@ -1428,6 +1553,10 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
+  const tr=(zh,en)=>TDLocale.t(zh,en);
+  const countLabel=(n,zh,en,plural=en+'s')=>fmt(n)+tr(' '+zh,' '+(n===1?en:plural));
+  const roleName=g=>g.role==='review'?tr('自动审核','Automated review'):g.agent?tr('子代理','Subagent'):tr('主会话','Main thread');
+  const field=value=>value==='未知'?tr('未知','Unknown'):value;
   const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:1});
   const signed=n=>n==null?'—':(n>0?'+':'')+fmt(n);
   const percent=n=>n==null?'—':fmt(n*100)+'%';
@@ -1458,7 +1587,7 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   }
   set('close',()=>$('modal').close());
   function help(){
-    modal('用量复盘怎么读', `<h3>1　选对日志</h3>
+    const instructions=tr(`<h3>1　选对日志</h3>
     <p>在导入窗口选择一个或多个JSONL（可选 gzip 或 Zstd 压缩），尽量同时选上主会话和子代理。macOS 文件选择器可按 ⌘⇧G 跳到 <code>~/.claude/projects</code> 或 <code>~/.codex/sessions</code>。仅选会话目录，不要选择整个用户目录。支持 .jsonl、.ndjson 及其 .zst、.zstd、.gz、.gzip 压缩文件。逐块解压，不会在磁盘生成日志副本。</p>
     <h3>2　设置基准 A 和对照 B</h3>
     <p>按版本会使用这两版的全部已导入记录，持续时间可能不同。按时间会在 UTC 分界点前后取同等时长，分界点归 B。空窗口代表缺少记录，换一个范围再比较。</p>
@@ -1467,23 +1596,41 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     <p>调用次数变化 = 次数差 × A 整体均值。同组单次变化 = 各匹配组的均值差 × 该组 B 次数后求和。其余差额包含组合变化和未匹配组。各项取整，余数归入最后一项。</p>
     <p>同组要求项目目录、模型和主／子代理标记相同。缺少目录或模型的记录不参与匹配，缺少子代理标记则归入主会话。匹配并不保证任务完全相同，也不能证明服务商调整了扣费。</p>
     <h3>4　30 天图报与隐私</h3><p>选择 Codex 后，30 天图报会下载独立 HTML，以本批最后一条用量或额度记录为终点回看 720 小时，按北京时间汇总。自动审核独立显示。命令行可指定截止时刻。只有覆盖两侧的对比才能导出团队文件。</p>
-    <p>日志只在本页内存中处理。界面显示本机目录末段和模型，导出只含范围和汇总数字。可识别的版本、时间和行为规模仍可能敏感。清空或关闭本页可释放本页数据。</p>`);
+    <p>日志只在本页内存中处理。界面显示本机目录末段和模型，导出只含范围和汇总数字。可识别的版本、时间和行为规模仍可能敏感。清空或关闭本页可释放本页数据。</p>
+    <h3>5　选择语言</h3><p>默认跟随浏览器语言。切换语言会保留当前数据和对比设置。Markdown 和 30 天图报使用当前语言，团队 JSON 可跨语言合并。</p>`,
+    `<h3>1　Choose your logs</h3>
+    <p>Select one or more session files. Include both main threads and subagents where possible. On macOS, press ⌘⇧G in the file picker to go to <code>~/.claude/projects</code> or <code>~/.codex/sessions</code>. Choose only session folders. Supported formats include .jsonl and .ndjson with optional .zst, .zstd, .gz or .gzip compression. The app decompresses logs in chunks without saving a copy.</p>
+    <h3>2　Set baseline A and comparison B</h3>
+    <p>Version comparisons use all imported records for each version. The periods may differ in length. Time comparisons use equal intervals on either side of a UTC boundary. The boundary itself belongs to B. If a period is empty, adjust the range.</p>
+    <h3>3　Separate call volume from usage per call</h3>
+    <p>Fresh input includes regular input and cache writes. Total usage also includes cache reads and output. The cache read share divides cache reads by all input. Codex does not report cache writes separately. Each usable record counts as one call. A change in an older cumulative counter may cover multiple calls.</p>
+    <p>The call volume effect is the change in call count times the overall average for A. For each matched group, we multiply the change in its average by the number of calls in B, then add the results. The remainder includes changes in workload mix, unmatched groups and rounding.</p>
+    <p>Groups match on full project path, model and role. Missing paths or models prevent a match. Missing subagent markers default to the main thread. Matching cannot prove that tasks were identical or that billing changed.</p>
+    <h3>4　30-day report and privacy</h3>
+    <p>Choose Codex to download a standalone HTML report covering the 720 hours through the latest imported usage or meter record. Days use UTC+8. Automated reviews are shown separately. The CLI also accepts a custom end time. Team exports require data on both sides of the comparison.</p>
+    <p>The app processes logs in this tab and never uploads them. Project names and models appear on screen. Exports only contain the comparison scope and aggregate statistics. Versions, dates and usage can still be sensitive. Clear or close this tab to release the loaded data.</p>
+    <h3>5　Choose a language</h3>
+    <p>By default, the app follows your browser language. Switching languages keeps your data and comparison settings. Markdown and 30-day reports use the selected language. Team JSON files can be combined across languages.</p>`);
+    modal(tr('用量复盘怎么读','How to read your usage'),instructions);
   }
   set('help',help);
   function delta(a,b,pt=false){
     if(a==null||b==null)return '';
     const d=pt?(b-a)*100:TD.pct(a,b);
     const cls=d==null||Math.abs(d)<0.000001?'neutral':(d>0)!==pt?'rise':'down';
-    const label=d==null?(b?'基准为 0':'持平'):signed(pt?d:d*100)+(pt?' 个百分点':'%');
+    const label=d==null?(b?tr('基准为 0','Zero baseline'):tr('持平','No change')):signed(pt?d:d*100)+(pt?tr(' 个百分点',' pp'):'%');
     return '<span class="pill '+cls+'">'+label+'</span>';
   }
   function statsTiles(s){
     const {x,y}=TD.explain(s,metric);
     const tile=(k,name,a,b,pt=false)=>{
       const format=pt?percent:fmt;
-      return `<div class="kpi"><div class="kl"><i>${icon(k)}</i>${name}</div><div class="val"><strong class="big">${format(b)}</strong>${delta(a,b,pt)}</div><small>基准 A &nbsp; ${format(a)}</small></div>`;
+      return `<div class="kpi"><div class="kl"><i>${icon(k)}</i>${name}</div><div class="val"><strong class="big">${format(b)}</strong>${delta(a,b,pt)}</div><small>${tr('基准 A','Baseline A')} &nbsp; ${format(a)}</small></div>`;
     };
-    return '<div class="kpis">'+tile('stack',TD.names[metric]+' · B',s.a.n?x:null,s.b.n?y:null)+tile('call','调用次数 · B',s.a.n||null,s.b.n||null)+tile('avg','每次调用 · B',TD.ratio(x,s.a.n),TD.ratio(y,s.b.n))+tile('cache','缓存读取占比 · B',TD.hit(s.a),TD.hit(s.b),true)+'</div>';
+    return '<div class="kpis">'+tile('stack',TD.names[metric]+' · B',s.a.n?x:null,s.b.n?y:null)
+      +tile('call',tr('调用次数','Calls')+' · B',s.a.n||null,s.b.n||null)
+      +tile('avg',tr('每次调用','Per call')+' · B',TD.ratio(x,s.a.n),TD.ratio(y,s.b.n))
+      +tile('cache',tr('缓存读取占比','Cache read share')+' · B',TD.hit(s.a),TD.hit(s.b),true)+'</div>';
   }
   function chart(s){
     const bins=TD.bins(s,metric);
@@ -1491,51 +1638,73 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     const base=10**Math.floor(Math.log10(top/4));
     const scale=Math.ceil(top/4/base)*base*4;
     const stride=bins[0].stride;
-    const by=stride>=TD.DAY?(stride/TD.DAY===1?'天':stride/TD.DAY+' 天'):stride===TD.HOUR?'小时':'5 分钟';
+    const by=stride>=TD.DAY?(stride===TD.DAY?tr('天','day'):countLabel(stride/TD.DAY,'天','day')):stride===TD.HOUR?tr('小时','hour'):tr('5 分钟','5 min');
     const step=Math.ceil(bins.length/(innerWidth<600?5:14));
     const cols=bins.map(({time,a,b,n},i)=>{
       const date=TD.iso(time),tick=stride>=TD.DAY?date.slice(5,10).replace('-','/'):date.slice(11);
-      const label=date.replace('T',' ')+' UTC · '+n+' 次';
+      const label=date.replace('T',' ')+' UTC · '+countLabel(n,'次','call');
       return `<div class="col ${i>=bins.length/2?'late':''}" tabindex="0" aria-label="${label} A ${a} B ${b}"><span class="bars">${b?'<em class="b" style="height:'+b/scale*100+'%"></em>':''}${a?'<em class="a" style="height:'+a/scale*100+'%"></em>':''}</span>${i%step?'':'<span class="tick">'+tick+'</span>'}<span class="tip">${label}<br>A &nbsp; ${fmt(a)}<br>B &nbsp; ${fmt(b)}</span></div>`;
     }).join('');
     const guides=[4,3,2,1,0].map(x=>'<div class="guide"><span>'+tiny(scale*x/4)+'</span></div>').join('');
     const peak=bins.reduce((m,t)=>t.a+t.b>m.a+m.b?t:m);
     const [a,b]=TD.labels(cfg);
-    return `<section class="panel"><div class="panelhead"><h2>用量趋势</h2><select id="metric" aria-label="分析指标">${metricOptions()}</select></div>
-      <div class="legend"><span><b class="dot a"></b>A　${a}</span><span><b class="dot b"></b>B　${b}</span><span class="spacer">token / ${by}</span></div>
+    const peakTime=TD.iso(peak.time).replace('T',' ')+' UTC',total=fmt(peak.a+peak.b);
+    const note=!peak.a&&!peak.b?tr('该指标未记录用量。','No usage recorded for this metric.'):
+      tr(`峰值区间始于 ${peakTime}，合计 ${total} token。`,`The peak interval started at ${peakTime} with ${total} tokens.`);
+    return `<section class="panel"><div class="panelhead"><h2>${tr('用量趋势','Usage over time')}</h2><select id="metric" aria-label="${tr('分析指标','Metric')}">${metricOptions()}</select></div>
+      <div class="legend"><span><b class="dot a"></b>A　${a}</span><span><b class="dot b"></b>B　${b}</span><span class="spacer">${tr('token','tokens')} / ${by}</span></div>
       <div class="chart"><div class="lines">${guides}</div><div class="columns">${cols}</div></div>
-      <div class="note">${top===1&&!peak.a&&!peak.b?'该指标未记录用量':('峰值区间始于 '+TD.iso(peak.time).replace('T',' ')+' UTC，合计 '+fmt(peak.a+peak.b)+' token')}。空白可能是日志缺失。</div>
+      <div class="note">${note}${tr('空白可能是日志缺失。',' Gaps may indicate missing logs.')}</div>
     </section>`;
   }
   function breakdown(s){
     const z=TD.explain(s,metric);
-    const parts=[['调用次数变化',z.volume],['同组单次变化',z.unit],['组合及未匹配',z.mix]];
+    const parts=[
+      [tr('调用次数变化','Call volume'),z.volume],
+      [tr('同组单次变化','Usage per matched call'),z.unit],
+      [tr('组合及未匹配','Mix and unmatched groups'),z.mix]
+    ];
     const largest=Math.max(1,...parts.map(x=>Math.abs(x[1])));
-    const bar=([name,value])=>`<div class="effect"><div class="row"><span>${name}</span><strong>${value==null?'不可比':signed(value)}</strong></div><div class="track"><b class="${value<0?'negative':''}" style="width:${Math.abs(value||0)/largest*100}%"></b></div></div>`;
-    const key=parts.slice().sort((a,b)=>(b[1]-a[1])*Math.sign(z.change))[0][0];
+    const bar=([name,value])=>`<div class="effect"><div class="row"><span>${name}</span><strong>${value==null?tr('不可比','N/A'):signed(value)}</strong></div><div class="track"><b class="${value<0?'negative':''}" style="width:${Math.abs(value||0)/largest*100}%"></b></div></div>`;
+    const key=[0,1,2].sort((a,b)=>(parts[b][1]-parts[a][1])*Math.sign(z.change))[0];
     const weak=z.coverage<.5||s.base<5||s.covered<5;
-    const advice=!s.matched?'没有可匹配的组。请补充相同项目、模型和角色的日志。':weak?'匹配样本偏少。请扩大窗口后再判断。':z.change===0?'总量持平。各项增减可能相互抵消。':({
-      '调用次数变化':'调用次数影响最大。先核对两侧覆盖时长和并行任务数。',
-      '同组单次变化':s.items?'同组单次变化影响最大。建议成员分别核对高用量会话。':'同类调用的单次变化影响最大。点击下方项目查看高用量会话。',
-      '组合及未匹配':'组合及未匹配的影响最大。先核对新增项目、模型或子代理。'
-    })[key];
-    return `<section class="panel"><div class="panelhead"><h2>差异拆解</h2><button id="explain" class="detail">计算方法 ${icon('help')}</button></div>
-    <div class="row"><span class="difference">${signed(z.change)}</span><span class="muted">token　B − A</span></div>
+    const advice=!s.matched?tr('没有可匹配的组。请补充相同项目、模型和角色的日志。','No groups match. Include logs with the same project, model and role.')
+      :weak?tr('匹配样本偏少。请扩大窗口后再判断。','Few calls match. Try a wider time window.')
+      :z.change===0?tr('总量持平。各项增减可能相互抵消。','Total usage is unchanged. Increases and decreases may cancel out.')
+      :[
+        tr('调用次数影响最大。先核对两侧覆盖时长和并行任务数。','Call volume accounts for the largest change. Compare period lengths and concurrent task counts.'),
+        s.items?tr('同组单次变化影响最大。建议成员分别核对高用量会话。','Usage per matched call accounts for the largest change. Ask members to review their busiest sessions.')
+          :tr('同类调用的单次变化影响最大。点击下方项目查看高用量会话。','Usage per matched call accounts for the largest change. Select a project below to review its busiest sessions.'),
+        tr('组合及未匹配的影响最大。先核对新增项目、模型或子代理。','Workload mix and unmatched groups account for the largest change. Check for new projects, models or subagents.')
+      ][key];
+    return `<section class="panel"><div class="panelhead"><h2>${tr('差异拆解','What changed')}</h2><button id="explain" class="detail">${tr('计算方法','Method')} ${icon('help')}</button></div>
+    <div class="row"><span class="difference">${signed(z.change)}</span><span class="muted">${tr('token','tokens')}　B − A</span></div>
     <div class="effects">${parts.map(bar).join('')}</div>
-    <div class="insight ${weak?'warn':''}">B 侧 ${percent(z.coverage)} 的调用可匹配。<br>${advice}</div></section>`;
+    <div class="insight ${weak?'warn':''}">${tr(`B 侧 ${percent(z.coverage)} 的调用可匹配。`,`${percent(z.coverage)} of calls in B matched.`)}<br>${advice}</div></section>`;
   }
   function table(s){
-    const arr=s.items?s.items.map((v,i)=>({...v,name:'汇总 '+String(i+1).padStart(2,'0'),match:v.covered>0})):s.groups;
+    const arr=s.items?s.items.map((v,i)=>({...v,name:tr('汇总 ','Summary ')+String(i+1).padStart(2,'0'),match:v.covered>0})):s.groups;
     const n=x=>TD.count(x,metric);
     const order=arr.slice().sort((g,h)=>Math.abs(n(h.b)-n(h.a))-Math.abs(n(g.b)-n(g.a)));
     const chosen=order.slice(0,allGroups?500:6);
     const lines=chosen.map((g,i)=>{
       const u=TD.ratio(n(g.a),g.a.n),v=TD.ratio(n(g.b),g.b.n);
-      const label=g.name?g.name+'<small>匹配 '+percent(TD.ratio(g.covered,g.b.n))+'</small>':('<bdi>'+esc(g.project.split(/[\\/]/).filter(Boolean).pop()||'未知')+'</bdi> · '+(g.role==='review'?'自动审核':g.agent?'子代理':'主会话')+'<small>'+esc(g.model)+'</small>');
-      return `<tr><td>${s.items?label:`<button class="group" data-row="${i}">${label}</button>`}</td><td>${fmt(g.a.n)} → ${fmt(g.b.n)}</td><td>${fmt(n(g.a))}</td><td>${fmt(n(g.b))}</td><td><b>${signed(n(g.b)-n(g.a))}</b></td><td>${fmt(u)} → ${fmt(v)}</td><td>${g.match?delta(u,v):'不可比'}</td></tr>`;
+      const folder=field(g.project||'未知').split(/[\\/]/).filter(Boolean).pop()||tr('未知','Unknown');
+      const label=g.name?g.name+'<small>'+tr('匹配 ','Matched ')+percent(TD.ratio(g.covered,g.b.n))+'</small>'
+        :'<bdi>'+esc(folder)+'</bdi> · '+roleName(g)+'<small>'+esc(field(g.model))+'</small>';
+      return `<tr><td>${s.items?label:`<button class="group" data-row="${i}">${label}</button>`}</td><td>${fmt(g.a.n)} → ${fmt(g.b.n)}</td><td>${fmt(n(g.a))}</td><td>${fmt(n(g.b))}</td><td><b>${signed(n(g.b)-n(g.a))}</b></td><td>${fmt(u)} → ${fmt(v)}</td><td>${g.match?delta(u,v):tr('不可比','N/A')}</td></tr>`;
     }).join('');
-    return `<section class="panel tableblock"><div class="panelhead"><h2>${s.items?'各份汇总':'项目与模型'} <small>　${order.length} ${s.items?'份':'组'}</small></h2><span class="muted">${TD.names[metric]} · 按总差值绝对值排序</span></div><div class="tbl"><table><thead><tr><th>${s.items?'按文件顺序编号':'目录末段 / 角色'}</th><th>调用 A → B</th><th>基准 A</th><th>对照 B</th><th>总差值</th><th>单次 A → B</th><th>单次变化</th></tr></thead><tbody>${lines}</tbody></table></div>
-      <div class="note">${order.length>6?'<button class="detail" id="more">'+(allGroups?'收起':'查看更多（最多 500 组）')+'</button>　':''}${s.items?'仅合并各自的统计值，不跨设备匹配。':'点击目录查看高用量会话。按完整目录、模型和角色分组。'} 只有一侧或缺少分组信息时，单次变化不可比。</div></section>`;
+    const header=s.items?tr('各份汇总','Individual summaries'):tr('项目与模型','Projects and models');
+    const total=s.items?countLabel(order.length,'份','file'):countLabel(order.length,'组','group');
+    const columns=[s.items?tr('按文件顺序编号','File order'):tr('目录末段 / 角色','Folder / role'),
+      tr('调用 A → B','Calls A → B'),tr('基准 A','Baseline A'),tr('对照 B','Comparison B'),
+      tr('总差值','Change'),tr('单次 A → B','Per call A → B'),tr('单次变化','Per-call change')];
+    const hint=s.items?tr('仅合并各自的统计值，不跨设备匹配。','Only aggregates are combined. Calls are matched within each device.')
+      :tr('点击目录查看高用量会话。按完整目录、模型和角色分组。','Select a folder to see sessions with high usage. Groups use the full path, model and role.');
+    const more=allGroups?tr('收起','Show fewer'):tr('查看更多（最多 500 组）','Show more (up to 500)');
+    return `<section class="panel tableblock"><div class="panelhead"><h2>${header} <small>　${total}</small></h2><span class="muted">${TD.names[metric]} · ${tr('按总差值绝对值排序','Largest absolute changes first')}</span></div>
+      <div class="tbl"><table><thead><tr>${columns.map(v=>'<th>'+v+'</th>').join('')}</tr></thead><tbody>${lines}</tbody></table></div>
+      <div class="note">${order.length>6?'<button class="detail" id="more">'+more+'</button>　':''}${hint} ${tr('只有一侧或缺少分组信息时，单次变化不可比。','Per-call changes need records on both sides and complete group information.')}</div></section>`;
   }
   function inspect(index){
     const s=summary;
@@ -1550,18 +1719,31 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
       t.n++;t.time=Math.min(r.time,t.time);t.value+=n(r);
     }
     const top=[...sessions.values()].sort((t,u)=>u.value-t.value).slice(0,10);
-    const lines=top.map(t=>'<tr><td>'+t.side.toUpperCase()+' · '+TD.iso(t.time).replace('T',' ')+'<small>'+esc(t.id==='未知'?'未知会话，合并显示':t.id.slice(0,18))+'</small></td><td>'+t.n+'</td><td>'+fmt(t.value)+'</td></tr>').join('');
+    const lines=top.map(t=>'<tr><td>'+t.side.toUpperCase()+' · '+TD.iso(t.time).replace('T',' ')+'<small>'+esc(t.id==='未知'?tr('未知会话，合并显示','Unknown sessions combined'):t.id.slice(0,18))+'</small></td><td>'+t.n+'</td><td>'+fmt(t.value)+'</td></tr>').join('');
     const cols=['fresh','read','output'];
     if(cfg.provider==='Claude Code')cols.splice(1,0,'write');
-    const detail=cols.map(k=>'<tr><td>'+(k==='write'?'其中 · ':'')+TD.names[k]+'</td><td>'+fmt(TD.ratio(TD.count(g.a,k),g.a.n))+'</td><td>'+fmt(TD.ratio(TD.count(g.b,k),g.b.n))+'</td></tr>').join('');
+    const detail=cols.map(k=>'<tr><td>'+(k==='write'?tr('其中 · ','Includes · '):'')+TD.names[k]+'</td><td>'+fmt(TD.ratio(TD.count(g.a,k),g.a.n))+'</td><td>'+fmt(TD.ratio(TD.count(g.b,k),g.b.n))+'</td></tr>').join('');
     const add=g.match?Math.round(n(g.b)-g.b.n*n(g.a)/g.a.n):null;
-    const hint=g.match?'按 B 的调用次数计算，单次用量变化对应 '+signed(add)+' token。':'缺少可比数据，无法拆出同组单次变化。';
-    modal('会话明细 · '+TD.names[metric],'<p class="path">'+esc(g.project)+'<br>'+esc(g.model)+' · '+(g.role==='review'?'自动审核':g.agent?'子代理':'主会话')+'</p><div class="insight">'+hint+'</div><h3>每次调用的平均用量</h3><div class="tbl"><table><thead><tr><th>类型</th><th>A</th><th>B</th></tr></thead><tbody>'+detail+'</tbody></table></div><h3>本组用量最高的会话 · 最多 10 条</h3><div class="tbl"><table><thead><tr><th>首条记录 UTC / ID 前缀</th><th>调用</th><th>token</th></tr></thead><tbody>'+lines+'</tbody></table></div><p class="note">ID 前缀和完整目录仅供本机定位，不写入报告。会话按 A、B 分开统计，缺少 ID 的记录在同侧合并。</p>');
+    const hint=g.match?tr(`按 B 的调用次数计算，单次用量变化对应 ${signed(add)} token。`,`At the call volume in B, the change per call accounts for ${signed(add)} tokens.`)
+      :tr('缺少可比数据，无法拆出同组单次变化。','Insufficient matching data to compare usage per call.');
+    modal(tr('会话明细','Session details')+' · '+TD.names[metric],`<p class="path">${esc(field(g.project))}<br>${esc(field(g.model))} · ${roleName(g)}</p>
+      <div class="insight">${hint}</div><h3>${tr('每次调用的平均用量','Average usage per call')}</h3>
+      <div class="tbl"><table><thead><tr><th>${tr('类型','Category')}</th><th>A</th><th>B</th></tr></thead><tbody>${detail}</tbody></table></div>
+      <h3>${tr('本组用量最高的会话 · 最多 10 条','Top 10 sessions in this group')}</h3>
+      <div class="tbl"><table><thead><tr><th>${tr('首条记录 UTC / ID 前缀','First record (UTC) / ID prefix')}</th><th>${tr('调用','Calls')}</th><th>${tr('token','Tokens')}</th></tr></thead><tbody>${lines}</tbody></table></div>
+      <p class="note">${tr('ID 前缀和完整目录仅供本机定位，不写入报告。会话按 A、B 分开统计，缺少 ID 的记录在同侧合并。','ID prefixes and full paths appear only here and are excluded from reports. A and B count sessions separately. Records without IDs are combined on each side.')}</p>`);
   }
   function totals(s){
     const metrics=TD.keys.filter(k=>cfg.provider!=='Codex'||k!=='write');
-    return `<section class="panel tableblock"><div class="panelhead"><h2>用量构成</h2><span class="muted">单位 · token</span></div><div class="tbl"><table><thead><tr><th>类型</th><th>基准 A</th><th>对照 B</th><th>差值</th></tr></thead><tbody>${metrics.map(k=>{const x=TD.count(s.a,k),y=TD.count(s.b,k);return '<tr><td>'+(k==='write'?'其中 · ':'')+TD.names[k]+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td><td>'+signed(y-x)+'</td></tr>'}).join('')}</tbody></table></div>
-    <p class="note">新增输入 = 普通输入 + 缓存写入。缓存写入已计入新增输入。总用量还包括缓存读取和输出。工作子代理 A / B 为 ${s.a.agents} / ${s.b.agents} 次，自动审核 ${s.a.reviews} / ${s.b.reviews} 次。</p></section>`;
+    const rows=metrics.map(k=>{
+      const x=TD.count(s.a,k),y=TD.count(s.b,k);
+      return '<tr><td>'+(k==='write'?tr('其中 · ','Includes · '):'')+TD.names[k]+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td><td>'+signed(y-x)+'</td></tr>';
+    }).join('');
+    const agents=s.a.agents+' / '+s.b.agents,reviews=s.a.reviews+' / '+s.b.reviews;
+    return `<section class="panel tableblock"><div class="panelhead"><h2>${tr('用量构成','Usage breakdown')}</h2><span class="muted">${tr('单位 · token','Tokens')}</span></div>
+      <div class="tbl"><table><thead><tr><th>${tr('类型','Category')}</th><th>${tr('基准 A','Baseline A')}</th><th>${tr('对照 B','Comparison B')}</th><th>${tr('差值','Change')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="note">${tr(`新增输入 = 普通输入 + 缓存写入。总用量还包括缓存读取和输出。工作子代理 A / B 为 ${agents} 次，自动审核 ${reviews} 次。`,
+        `Fresh input includes regular input and cache writes. Total usage also includes cache reads and output. Working subagents made ${agents} calls in A / B. Automated reviews made ${reviews} calls.`)}</p></section>`;
   }
   function empty(title,body,button){
     return `<div class="empty"><h2>${title}</h2><p>${body}</p><div class="row"><button class="btn primary" id="start">${button}</button></div></div>`;
@@ -1570,17 +1752,22 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     msg('');$('report').disabled=true;
     const multi=tab==='team', source=multi?team:data;
     $('personal').classList.toggle('active',!multi);$('team').classList.toggle('active',multi);
-    $('title').textContent=multi?'团队汇总':'用量复盘';
+    $('title').textContent=multi?tr('团队汇总','Team summary'):tr('用量复盘','Usage review');
     $('tag').hidden=!source;$('clear').hidden=!data&&!team;
     $('example').hidden=multi||!!data?.builtin;
-    $('importLabel').textContent=multi?'导入汇总':'导入日志';
+    $('importLabel').textContent=multi?tr('导入汇总','Import summaries'):tr('导入日志','Import logs');
     $('controls').hidden=multi||!data;
     $('quality').hidden=multi||!data;
     $('monthly').hidden=multi||!data||provider!=='Codex'||!data.by.Codex?.some(r=>r.role!=='review');
     $('includeLabel').hidden=multi||!data||provider!=='Codex'||!data.by.Codex?.some(r=>r.role==='review');
     if(!source){
-      $('status').textContent=multi?'合并多个设备的统计数字，原始日志留在各自电脑上。':'比较 Claude Code 或 Codex 在两段时间、两个版本下的用量。';
-      $('content').innerHTML=multi?empty('从个人复盘导出团队 JSON','成员各自在“用量复盘”选择同一工具和范围，点击“导出报告”下载团队 JSON。收齐后在这里一次选择多份汇总。','选择汇总文件'):empty('导入两段时间的会话日志','可以选择多个 JSONL 文件或一个会话目录（含 Zstd 或 gzip）。页面只在本机分析，关闭后不保存。','选择日志');
+      $('status').textContent=multi?tr('合并多个设备的统计数字，原始日志留在各自电脑上。','Combine statistics from multiple devices while keeping raw logs on each computer.')
+        :tr('比较 Claude Code 或 Codex 在两段时间、两个版本下的用量。','Compare usage in Claude Code or Codex across two periods or versions.');
+      $('content').innerHTML=multi?empty(tr('从个人复盘导出团队 JSON','Export team JSON from Usage review'),
+        tr('成员各自在“用量复盘”选择同一工具、范围和审核设置，点击“导出报告”下载团队 JSON。收齐后在这里一次选择多份汇总。','In Usage review, each member selects the same tool, scope and review setting, then chooses Export report to download a team JSON file. Select all the summaries together here.'),
+        tr('选择汇总文件','Select summaries')):empty(tr('导入两段时间的会话日志','Import logs for two periods'),
+        tr('可以选择多个 JSONL 文件或一个会话目录（含 Zstd 或 gzip）。页面只在本机分析，关闭后不保存。','Select multiple JSONL files or a session folder, including Zstd or gzip files. This tab processes your data locally and discards it when closed.'),
+        tr('选择日志','Select logs'));
       set('start',()=>$('import').click());summary=null;cfg=null;return;
     }
     try{
@@ -1601,21 +1788,48 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
         cfg=TD.scope(provider,{...c,includeAudit:$('includeAudit').checked},data.demo);
         summary=TD.compare(rows,c);
         const t=data.stats;
-        $('qualityLabel').textContent='解析详情　'+data.files+' 个文件（'+(data.io?.compressed||0)+' 份压缩） · '+fmt(t.lines)+' 行 · '+fmt(data.rows.length)+' 条有效用量 · '+fmt(t.duplicates)+' 条重复或重叠 · '+fmt(t.invalid-(data.io?.oversizedIgnored||0))+' 条异常';
-        $('qualityText').textContent='全批次共忽略 '+fmt(t.ignored)+' 行非用量等记录。另跳过 '+t.oversized+' 行超长记录，其中 '+(data.io?.oversizedIgnored||0)+' 行可判定与用量无关。跳过 '+(t.inheritedHeaders||0)+' 个继承文件头。Codex 累计下降 '+t.resets+' 次，重叠中有 '+t.shadowed+' 条快照因存在逐次用量而跳过。混合版本或残缺日志可能漏计。'+(data.skipped?'另有 '+data.skipped+' 个不支持的文件被跳过。':'');
+        const compressed=data.io?.compressed||0, ignored=data.io?.oversizedIgnored||0;
+        const details=[countLabel(data.files,'个文件','file')+tr(`（${compressed} 份压缩）`,` (${compressed} compressed)`),
+          countLabel(t.lines,'行','line'),countLabel(data.rows.length,'条有效用量','usage record'),
+          countLabel(t.duplicates,'条重复或重叠','duplicate or overlap','duplicates or overlaps'),countLabel(t.invalid-ignored,'条异常','invalid line')];
+        $('qualityLabel').textContent=tr('解析详情　','Import details　')+details.join(' · ');
+        $('qualityText').textContent=tr(
+          `全批次共忽略 ${fmt(t.ignored)} 行非用量等记录。另跳过 ${t.oversized} 行超长记录，其中 ${ignored} 行可判定与用量无关。跳过 ${t.inheritedHeaders||0} 个继承文件头。Codex 累计下降 ${t.resets} 次，重叠中有 ${t.shadowed} 条快照因存在逐次用量而跳过。混合版本或残缺日志可能漏计。`+(data.skipped?`另有 ${data.skipped} 个不支持的文件被跳过。`:''),
+          `Ignored ${fmt(t.ignored)} lines such as non-usage records. Skipped ${t.oversized} oversized lines, including ${ignored} identified as unrelated to usage. Also skipped ${t.inheritedHeaders||0} inherited headers. The Codex cumulative counter fell ${t.resets} times. Per-call records took precedence over ${t.shadowed} overlapping snapshots. Mixing versions or importing incomplete logs may cause undercounts.`+(data.skipped?' Skipped '+countLabel(data.skipped,'','unsupported file')+'.':''));
       }
       const s=summary;
       if(cfg.provider==='Codex'&&metric==='write')metric='fresh';
-      $('tag').classList.toggle('real',!cfg.demo);$('tag').textContent=cfg.demo?'示例数据':'本地数据';
-      const dates=multi?TD.labels(cfg).join(' / '):TD.iso(data.by[provider][0].time).slice(0,10)+' 至 '+TD.iso(data.by[provider].at(-1).time).slice(0,10);
-      $('status').textContent=multi?cfg.provider+(cfg.provider==='Codex'?(cfg.includeAudit?' · 含自动审核':' · 不含自动审核'):'')+' · '+dates+' · '+s.items.length+' 份汇总，排除 '+s.skipped+' 份重复':dates+'　·　已选 '+fmt(s.a.n+s.b.n)+' / '+fmt(data.by[provider].length)+' 次调用　·　'+s.matched+' 个可比组'+(cfg.mode==='version'?'　·　两版本覆盖时长可能不同':'　·　时间以 UTC 为准');
+      $('tag').classList.toggle('real',!cfg.demo);$('tag').textContent=cfg.demo?tr('示例数据','Demo data'):tr('本地数据','Local data');
+      const dates=multi?TD.labels(cfg).join(' / '):TD.iso(data.by[provider][0].time).slice(0,10)+tr(' 至 ',' to ')+TD.iso(data.by[provider].at(-1).time).slice(0,10);
+      if(multi){
+        const reviews=cfg.includeAudit?tr('含自动审核','With automated reviews'):tr('不含自动审核','Without automated reviews');
+        $('status').textContent=cfg.provider+(cfg.provider==='Codex'?' · '+reviews:'')+' · '+dates+' · '
+          +countLabel(s.items.length,'份汇总','summary','summaries')+tr('，排除 '+s.skipped+' 份重复',', '+countLabel(s.skipped,'','duplicate')+' skipped');
+      }else{
+        const selected=fmt(s.a.n+s.b.n)+' / '+fmt(data.by[provider].length);
+        const mode=cfg.mode==='version'?tr('两版本覆盖时长可能不同','Version periods may differ in length'):tr('时间以 UTC 为准','Times in UTC');
+        $('status').textContent=[dates,tr('已选 '+selected+' 次调用',selected+' calls selected'),countLabel(s.matched,'个可比组','matched group'),mode].join(' · ');
+      }
       const ok=!!(s.a.n&&s.b.n);
       $('report').disabled=!ok;
       if(!multi){const bad=data.stats.invalid-(data.io?.oversizedIgnored||0);
-        if(bad||data.skipped)msg('已跳过 '+bad+' 行异常记录及 '+data.skipped+' 个不支持的文件。可在页底查看解析详情。')}
+        if(bad||data.skipped)msg(tr(`已跳过 ${bad} 行异常记录及 ${data.skipped} 个不支持的文件。可在页底查看解析详情。`,
+          `Skipped ${countLabel(bad,'','invalid line')} and ${countLabel(data.skipped,'','unsupported file')}. See import details below.`))}
       let html=statsTiles(s);
-      if(ok)html+='<div class="grid">'+(multi?'<section class="panel"><div class="panelhead"><h2>团队对比</h2><select id="metric" aria-label="分析指标">'+metricOptions()+'</select></div><h3>'+s.items.length+' 份汇总 · '+s.matched+' 个可比组</h3><p class="muted">按成员分别匹配工作负载。只计算各自的同组差值，再合并，不比较不同成员的项目。</p><br><p>已排除 '+s.skipped+' 份完全相同的汇总。部分重叠无法识别，相同数值可能来自不同成员。</p><br><p class="insight">本结果基于手动提供的统计数字。请确认文件互不重叠，并核对来源。</p></section>':chart(s))+breakdown(s)+'</div>';
-      else html+=empty('缺少'+(!s.a.n&&!s.b.n?'两侧':!s.a.n?'基准 A ':'对照 B ')+'的记录','请调整上方分界时间或时长，或者同时导入两个时段的日志。同一分钟内的记录无法按分钟拆分。仅展示可用数据，暂停差异计算和导出。','重新选择日志')+(s.events.length?chart(s):'');
+      if(ok){
+        const panel=multi?`<section class="panel"><div class="panelhead"><h2>${tr('团队对比','Team comparison')}</h2><select id="metric" aria-label="${tr('分析指标','Metric')}">${metricOptions()}</select></div>
+          <h3>${countLabel(s.items.length,'份汇总','summary','summaries')} · ${countLabel(s.matched,'个可比组','matched group')}</h3>
+          <p class="muted">${tr('按成员分别匹配工作负载。只计算各自的同组差值，再合并，不比较不同成员的项目。','We match workloads within each summary, then add the changes. Projects are never matched across members.')}</p>
+          <br><p>${tr(`已排除 ${s.skipped} 份完全相同的汇总。部分重叠无法识别，相同数值可能来自不同成员。`,
+            `Excluded ${countLabel(s.skipped,'','identical summary','identical summaries')}. Partial overlaps cannot be detected. Different members may have identical totals.`)}</p>
+          <br><p class="insight">${tr('本结果基于手动提供的统计数字。请确认文件互不重叠，并核对来源。','This comparison uses manually supplied totals. Check the sources and make sure the files do not overlap.')}</p></section>`:chart(s);
+        html+='<div class="grid">'+panel+breakdown(s)+'</div>';
+      }else{
+        const missing=!s.a.n&&!s.b.n?tr('两侧','either side'):!s.a.n?tr('基准 A ','baseline A'):tr('对照 B ','comparison B');
+        html+=empty(tr('缺少'+missing+'的记录','No records for '+missing),
+          tr('请调整上方分界时间或时长，或者同时导入两个时段的日志。同一分钟内的记录无法按分钟拆分。仅展示可用数据，暂停差异计算和导出。','Adjust the boundary or duration, or import both periods. The time picker cannot split records within the same minute. Comparisons and exports require data on both sides.'),
+          tr('重新选择日志','Select logs again'))+(s.events.length?chart(s):'');
+      }
       if(ok)html+=table(s)+totals(s);
       $('content').innerHTML=html;
       for(const el of document.querySelectorAll('[data-row]'))el.onclick=()=>inspect(Number(el.dataset.row));
@@ -1625,7 +1839,11 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
       if($('start'))set('start',()=>$('import').click());
     }catch(e){$('content').textContent='';$('report').disabled=true;msg(e.message)}
   }
-  $('hours').innerHTML=[1,5,24,72,168,336,360,720].map(h=>'<option value="'+h+'">'+(h<24?h+' 小时':h/24+' 天')+'</option>').join('');
+  function localizeDurations(){
+    $('hours').innerHTML=[1,5,24,72,168,336,360,720].map(h=>'<option value="'+h+'">'+(h<24?countLabel(h,'小时','hour'):countLabel(h/24,'天','day'))+'</option>').join('');
+  }
+  localizeDurations();
+  TDLocale.onChange(()=>{localizeDurations();refresh()});
   for(const id of ['mode','va','vb','pivot','hours'])$(id).onchange=e=>{
     const c=configs[provider],v=e.target.value;
     if(id==='va'||id==='vb'){
@@ -1633,13 +1851,13 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
       if(c[other]===v)c[other]=c[k];c[k]=v;
     }else if(id==='pivot'){
       const t=Date.parse(v+'Z');
-      if(!Number.isFinite(t)||t<1||t>=32503680000000){e.target.value=TD.iso(c.pivot);msg('请使用 1970 年至 2999 年内的完整 UTC 时间。');return}
+      if(!Number.isFinite(t)||t<1||t>=32503680000000){e.target.value=TD.iso(c.pivot);msg(tr('请使用 1970 年至 2999 年内的完整 UTC 时间。','Enter a complete UTC date and time from 1970 to 2999.'));return}
       c.pivot=t;
     }else c[id]=id==='hours'?Number(v):v;
     allGroups=false;refresh();
   };
   function install(parsed,files,demo,skipped=0,builtin=false,io=null){
-    if(!parsed.rows.length)throw Error('未找到可用记录。请选择含 assistant 用量或 Codex token 事件的日志文件。原数据未更改。');
+    if(!parsed.rows.length)throw Error(tr('未找到可用记录。请选择含 assistant 用量或 Codex token 事件的日志文件。原数据未更改。','No usable records found. Choose logs with assistant usage or Codex token events. Previous data is unchanged.'));
     const by={},settings={};
     for(const r of parsed.rows)(by[r.provider]??=[]).push(r);
     for(const [k,v] of Object.entries(by))settings[k]=TD.defaults(v);
@@ -1659,27 +1877,36 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
     try{
       const end=Math.max(data.by.Codex.at(-1).time,data.limits?.at(-1)?.time||0)+1;
       const snap=TDInsights.report(data,end,data.io||{files:data.files},data.demo);
-      const body=TDReportPage(snap);
+      const body=TDReportPage(snap,TDLocale.lang);
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}));
       a.download='TraceDelta-'+(data.demo?'example':'local')+'-30d.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    }catch(e){msg(e.message)}
+    }catch(e){
+      if(e.message==='合计超出安全数值范围')msg(tr(e.message,'The total exceeds the safe numeric range.'));
+      else if(e.message==='窗口内没有可分析的 Codex 工作记录，请调整截止时间或文件范围。')
+        msg(tr(e.message,'No Codex work records in this window. Adjust the end time or file selection.'));
+      else msg(e.message);
+    }
   });
   set('personal',()=>{tab='personal';allGroups=false;refresh()});
   set('team',()=>{tab='team';allGroups=false;refresh()});
   set('clear',()=>{
     data=team=summary=cfg=null;configs={};provider='';$('qualityText').textContent='';$('qualityLabel').textContent='';
     $('dialogBody').replaceChildren();$('va').replaceChildren();$('vb').replaceChildren();$('pivot').value='';
-    refresh();msg('本页已清空。原始文件和下载内容保持不变。');
+    refresh();msg(tr('本页已清空。原始文件和下载内容保持不变。','This tab is clear. Original files and downloads are unchanged.'));
   });
   set('import',()=>{
     if(tab==='team'){
-      modal('合并团队汇总','<p>一次选择最多 200 份同一工具、同一对比范围的团队 JSON。新一批成功导入后替换当前团队结果。</p><p>内容完全相同的统计会被合并。无法检测部分重叠的日志，也可能合并数值恰好相同的两人。请先核对来源。</p><button id="pickTeam" class="btn primary">选择 JSON 汇总</button>');
+      modal(tr('合并团队汇总','Merge team summaries'),tr(
+        '<p>一次选择最多 200 份同一工具、同一对比范围和审核设置的团队 JSON。新一批成功导入后替换当前团队结果。</p><p>内容完全相同的统计会被合并。无法检测部分重叠的日志，也可能合并数值恰好相同的两人。请先核对来源。</p><button id="pickTeam" class="btn primary">选择 JSON 汇总</button>',
+        '<p>Select up to 200 team JSON files with the same tool, scope and review setting. A successful import replaces the current team results.</p><p>Identical summaries count once, even if they belong to different members. Partial overlaps cannot be detected. Check the sources first.</p><button id="pickTeam" class="btn primary">Choose JSON summaries</button>'));
       set('pickTeam',()=>$('summaries').click());return;
     }
-    modal('导入本地日志',`<p>选择同一工具的多次会话，尽量包含子代理目录。导入成功后将替换本次个人复盘。</p>
-    <div class="drop" id="drop"><h3>拖放 JSONL 文件到这里</h3><p class="note">支持 .jsonl / .ndjson 及 Zstd、gzip 压缩文件<br>分块读取大文件，不再限制单批体积</p><div class="row"><button class="btn primary" id="pick">选择文件</button><button class="btn" id="dir">选择文件夹</button></div></div>
+    modal(tr('导入本地日志','Import local logs'),`<p>${tr('选择同一工具的多次会话，尽量包含子代理目录。导入成功后将替换本次个人复盘。','Select multiple sessions for the same tool. Include subagent folders where possible. A successful import replaces your current usage review.')}</p>
+    <div class="drop" id="drop"><h3>${tr('拖放 JSONL 文件到这里','Drop JSONL files here')}</h3>
+      <p class="note">${tr('支持 .jsonl / .ndjson 及 Zstd、gzip 压缩文件<br>分块读取大文件，不再限制单批体积','Supports .jsonl and .ndjson, including Zstd and gzip files.<br>Large files are read in chunks with no fixed batch size limit.')}</p>
+      <div class="row"><button class="btn primary" id="pick">${tr('选择文件','Choose files')}</button><button class="btn" id="dir">${tr('选择文件夹','Choose folder')}</button></div></div>
     <p>Claude Code　<code>~/.claude/projects</code><br>Codex　<code>~/.codex/sessions</code></p>
-    <p class="note">Mac 文件窗口按 ⌘⇧G 可粘贴路径。只选会话文件或目录。浏览器可能把选择目录称为“上传”，本页没有网络请求，日志只在本地解析。</p>`);
+    <p class="note">${tr('Mac 文件窗口按 ⌘⇧G 可粘贴路径。只选会话文件或目录。浏览器可能把选择目录称为“上传”，日志只在本地解析。','On macOS, press ⌘⇧G in the file picker to paste a path. Select only session files or folders. Your browser may call folder selection an “upload”. TraceDelta processes your files locally and never uploads them.')}</p>`);
     set('pick',()=>$('files').click());set('dir',()=>$('folder').click());
     $('dir').hidden=!('webkitdirectory' in $('folder'));
     const d=$('drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
@@ -1687,32 +1914,38 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   });
   async function loadFiles(list,multi){
     if(!list.length||busy)return;
-    busy=true;
-    modal('正在本机解析','<p id="phase">准备文件…</p><progress id="bar" value="0" max="1"></progress><p class="note">关闭窗口可取消解析，保留先前的结果。</p>');
+    busy=true;$('language').disabled=true;
+    modal(tr('正在本机解析','Processing locally'),`<p id="phase">${tr('准备文件…','Preparing files…')}</p><progress id="bar" value="0" max="1"></progress>
+      <p class="note">${tr('关闭窗口可取消解析，保留先前的结果。','Close this dialog to cancel and keep your previous results.')}</p>`);
     let cancel=false;
     const stop=()=>{cancel=true};
     const dialog=$('modal');dialog.addEventListener('close',stop,{once:true});
-    const check=()=>{if(cancel||!dialog.open)throw Error('已取消导入。')};
+    const check=()=>{if(cancel||!dialog.open)throw Error(tr('已取消导入。','Import canceled.'))};
     try{
       if(multi){
-        if(list.length>200||list.some(f=>f.size>16384))throw Error('每批最多 200 份团队 JSON，每份不超过 16 KiB。');
+        if(list.length>200||list.some(f=>f.size>16384))throw Error(tr('每批最多 200 份团队 JSON，每份不超过 16 KiB。','Choose up to 200 team JSON files, each no larger than 16 KiB.'));
         const vals=[];
         for(const f of list){
-          let v;try{v=JSON.parse(await f.text())}catch{throw Error('无法读取团队 JSON，请重新导出。')}
+          let v;try{v=JSON.parse(await f.text())}catch{throw Error(tr('无法读取团队 JSON，请重新导出。','Could not read the team JSON. Export the file again.'))}
           check();vals.push(v);
         }
-        let next;try{next=TD.merge(vals)}catch(e){throw Error(e instanceof TypeError?'团队汇总格式错误。':e.message)}
+        let next;try{next=TD.merge(vals)}catch(e){throw Error(e instanceof TypeError?tr('团队汇总格式错误。','Invalid team summary format.'):e.message)}
         team=next;allGroups=false;tab='team';refresh();
       }else{
         const {parsed,io,samples,skipped}=await TDBrowser.load(list,check,(i,n,read,total)=>{
-          $('phase').textContent='读取 '+i+' / '+n+' · '+fmt(read/1048576)+' / '+fmt(total/1048576)+' MiB';
+          $('phase').textContent=tr('读取 ','Reading ')+i+' / '+n+' · '+fmt(read/1048576)+' / '+fmt(total/1048576)+' MiB';
           $('bar').value=total?read/total:0;
         });
         check();install(parsed,io.files,!!samples,skipped,false,io);
       }
       dialog.close();
-    }catch(e){if(!cancel&&dialog.open)modal('未能导入','<p>'+esc(e instanceof DOMException?'无法读取所选文件，请检查权限并重新选择。':e.message)+'</p><button class="btn" id="again">重新选择</button>');if($('again'))set('again',()=>$('import').click())}
-    finally{busy=false;dialog.removeEventListener('close',stop)}
+    }catch(e){
+      if(!cancel&&dialog.open){
+        const reason=e instanceof DOMException?tr('无法读取所选文件，请检查权限并重新选择。','Could not read the selected files. Check permissions and try again.'):e.message;
+        modal(tr('未能导入','Import failed'),'<p>'+esc(reason)+'</p><button class="btn" id="again">'+tr('重新选择','Choose again')+'</button>');
+        set('again',()=>$('import').click());
+      }
+    }finally{busy=false;$('language').disabled=false;dialog.removeEventListener('close',stop)}
   }
   for(const id of ['files','folder','summaries'])$(id).onchange=e=>{
     const files=[...e.target.files];e.target.value='';loadFiles(files,id==='summaries');
@@ -1725,7 +1958,10 @@ dialog .row,.actions{flex-wrap:wrap}dialog pre{white-space:pre-wrap;margin:15px 
   }
   set('report',()=>{
     const md=TD.report(cfg,summary);
-    modal('导出前预览','<p>仅含工具、范围和统计数字。已排除路径、模型名、提示词、会话 ID 和文件名。请确认这些汇总可以分享。</p><pre id="preview"></pre><div class="row"><button class="btn primary" id="md">下载 Markdown</button>'+(summary.items?'':'<button class="btn" id="json">下载团队 JSON</button>')+'</div><p class="note">Markdown 可供支持人员核查。个人复盘还可导出团队 JSON，用于在本页“团队汇总”合并。</p>');
+    modal(tr('导出前预览','Export preview'),`<p>${tr('仅含工具、范围和统计数字。已排除路径、模型名、提示词、会话 ID 和文件名。请确认这些汇总可以分享。','Only the tool, scope and totals are included. Paths, models, prompts, session IDs and filenames are excluded. Check that these aggregates are safe to share.')}</p>
+      <pre id="preview"></pre><div class="row"><button class="btn primary" id="md">${tr('下载 Markdown','Download Markdown')}</button>
+      ${summary.items?'':'<button class="btn" id="json">'+tr('下载团队 JSON','Download team JSON')+'</button>'}</div>
+      <p class="note">${tr('Markdown 可供支持人员核查。个人复盘还可导出团队 JSON，用于在本页“团队汇总”合并。','Use Markdown for support requests. Export team JSON from Usage review to combine files in Team summary.')}</p>`);
     $('preview').textContent=md;set('md',()=>download(md,'md'));
     if($('json'))set('json',()=>{
       try{download(JSON.stringify(TD.pack(cfg,summary),null,2),'json')}catch(e){$('preview').textContent=e.message}

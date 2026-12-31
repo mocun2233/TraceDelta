@@ -3,8 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,'src',name),'utf8');
 const inline=name=>JSON.stringify(read(name)).replace(/</g,'\\u003c');
-const modules=['parser','reader','zstd','browser','analysis','insights','template','demo','app'];
-const js='globalThis.TDReportPage=data=>TDTemplate('+['report.html','report.css','report.js'].map(inline).join(',')+',data);\n'+modules.map(k=>read(k+'.js')).join('\n');
+const modules=['i18n','parser','reader','zstd','browser','analysis','insights','template','demo','app'];
+const js='globalThis.TDReportPage=(data,lang)=>TDTemplate('+['report.html','report.css','report.js'].map(inline).join(',')+',data,lang);\n'+modules.map(k=>read(k+'.js')).join('\n');
 new vm.Script(js);new vm.Script(read('report.js'));
 if(/<\/script/i.test(js))throw Error('Unescaped closing tag');
 const html=read('shell.html').replace('/*STYLE*/',()=>read('style.css')).replace('/*JS*/',()=>js);

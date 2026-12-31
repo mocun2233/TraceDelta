@@ -19,7 +19,7 @@ node report.cjs --input new-examples/synthetic.jsonl.zst --end 2026-08-31T00:00:
 
 1. Change the source in `src/` and add a regression test under `tests/`. Use fresh output names on repeated builds.
 2. Open `rebuilt.html` offline. Import the generated Zstd sample. Check 2,955 work rows, 331 reviews, time and version comparisons, and the 30-day export.
-3. Check that the result contains no input text, paths or identifiers. Keep the content security policy and avoid remote dependencies.
+3. Switch between Chinese and English after import, check the help dialog, and open a Markdown export and standalone report in each language. Check that the result contains no input text, paths or identifiers. Keep the content security policy and avoid remote dependencies.
 4. Include an updated single-file build if the app changed. Review the exact files being staged. The ignore list is a convenience and cannot guarantee privacy.
 
 Changes to import or aggregation should cover malformed records, missing fields and duplicate events. Changes to the decoder should compare against Node's native output and test truncated frames.
@@ -30,6 +30,7 @@ Changes to import or aggregation should cover malformed records, missing fields 
 | --- | --- |
 | `src/reader.js`, `src/browser.js`, `src/zstd.js` | Chunk boundaries, compressed input and cancellation |
 | `src/parser.js` | Schema normalization, thread attribution and de-duplication |
+| `src/i18n.js` | Browser language detection, manual overrides and static labels |
 | `src/analysis.js`, `src/app.js` | Comparison, export and team summaries |
 | `src/insights.js`, `src/report.*`, `src/template.js` | Aggregation and standalone interactive report |
 | `build.cjs`, `example.cjs`, `report.cjs` | Packaging, synthetic fixtures and CLI |

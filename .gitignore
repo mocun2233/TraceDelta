@@ -31,6 +31,8 @@ coverage/
 !/examples/synthetic.jsonl.zst
 !/docs/report.png
 !/docs/compare.png
+!/docs/compare-en.png
+!/docs/report-en.png
 !/README.md
 !/README.en.md
 !/CONTRIBUTING.md

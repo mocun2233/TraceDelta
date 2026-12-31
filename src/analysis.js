@@ -1,7 +1,15 @@
 (() => {
   'use strict';
   const HOUR=3600000, DAY=24*HOUR;
-  const names={fresh:'新增输入',read:'缓存读取',write:'缓存写入',output:'输出',total:'总用量'};
+  // Resolve text at render/export time. Comparison keys and the team format stay language-neutral.
+  const localize=(zh,en)=>globalThis.TDLocale?.lang==='en'?en:zh;
+  const names={
+    get fresh(){return localize('新增输入','Fresh input')},
+    get read(){return localize('缓存读取','Cache reads')},
+    get write(){return localize('缓存写入','Cache writes')},
+    get output(){return localize('输出','Output')},
+    get total(){return localize('总用量','Total usage')}
+  };
   const keys=Object.keys(names);
   const count=(r,k)=> k==='fresh'?r.input+r.write:k==='total'?r.input+r.write+r.read+r.output:r[k];
   const blank=()=>({n:0,input:0,write:0,read:0,output:0,agents:0,reviews:0});
@@ -11,9 +19,9 @@
     t.reviews+=group?r.reviews:Number(r.role==='review');
     for (const k of ['input','read','write','output']) {
       t[k]+=r[k];
-      if (!Number.isSafeInteger(t[k])||t[k]<0) throw Error('用量数字超出安全范围，请检查日志。');
+      if (!Number.isSafeInteger(t[k])||t[k]<0) throw Error(localize('用量数字超出安全范围，请检查日志。','A token count is outside the safe range. Check your logs.'));
     }
-    if (!Number.isSafeInteger(count(t,'total'))) throw Error('用量合计超出安全范围。');
+    if (!Number.isSafeInteger(count(t,'total'))) throw Error(localize('用量合计超出安全范围。','The token total exceeds the safe integer limit.'));
   }
   const ratio=(a,b)=>b?a/b:null;
   const pct=(a,b)=>a?(b-a)/a:null;
@@ -49,8 +57,8 @@
   }
   function compare(rows,c){
     const groups=new Map(), a=blank(), b=blank(), events=[];
-    if(c.mode==='version'&&c.a===c.b)throw Error('请选两个不同的版本。');
-    if(c.mode==='time'&&(!Number.isFinite(c.pivot)||!c.hours))throw Error('请设置分界时间。');
+    if(c.mode==='version'&&c.a===c.b)throw Error(localize('请选两个不同的版本。','Choose two different versions.'));
+    if(c.mode==='time'&&(!Number.isFinite(c.pivot)||!c.hours))throw Error(localize('请设置分界时间。','Choose a time boundary.'));
     for(const r of rows){
       const side=select(r,c);
       if(!side)continue;
@@ -91,50 +99,50 @@
     return slots;
   }
   function scope(provider,c,demo){
-    if(!['Claude Code','Codex'].includes(provider)||typeof demo!=='boolean')throw Error('未知数据源');
+    if(!['Claude Code','Codex'].includes(provider)||typeof demo!=='boolean')throw Error(localize('未知数据源','Unknown data source.'));
     const review=provider==='Codex'?{includeAudit:c.includeAudit===true}:{};
     if(c.mode==='version'&&versionOk(c.a)&&versionOk(c.b)&&c.a!==c.b)return {provider,demo,...review,mode:c.mode,a:c.a,b:c.b};
     if(c.mode==='time'&&Number.isSafeInteger(c.pivot)&&c.pivot>0&&c.pivot<32503680000000&&[1,5,24,72,168,336,360,720].includes(c.hours))
       return {provider,demo,...review,mode:c.mode,pivot:c.pivot,hours:c.hours};
-    throw Error('请使用标准版本号或选择按时间对比。');
+    throw Error(localize('请使用标准版本号或选择按时间对比。','Use standard version numbers or compare by time.'));
   }
   function labels(c){
     const fmt=t=>iso(t).replace('T',' ');
     return c.mode==='version'?[c.a,c.b]:[fmt(c.pivot-c.hours*HOUR)+' → '+fmt(c.pivot),fmt(c.pivot)+' → '+fmt(c.pivot+c.hours*HOUR)];
   }
-  const check=(v,limit=1e13)=>{if(!Number.isSafeInteger(v)||v<0||v>limit)throw Error('汇总数字无效');return v};
+  const check=(v,limit=1e13)=>{if(!Number.isSafeInteger(v)||v<0||v>limit)throw Error(localize('汇总数字无效','The summary contains an invalid number.'));return v};
   function compact(t){
     const z=blank();
     for(const key in z)z[key]=check(t[key]);
-    if(!z.n||z.agents+z.reviews>z.n||count(z,'total')<1)throw Error('需要两侧均有用量的汇总');
+    if(!z.n||z.agents+z.reviews>z.n||count(z,'total')<1)throw Error(localize('需要两侧均有用量的汇总','Both sides of the comparison need usage data.'));
     return z;
   }
   // Allowlist fields at BOTH boundaries. Never serialize originals, row labels or open text.
   function pack(c,s){
     const cfg=scope(c.provider,c,c.demo), a=compact(s.a),b=compact(s.b);
-    if((a.reviews||b.reviews)&&!cfg.includeAudit)throw Error('自动审核统计与汇总设置不一致。');
+    if((a.reviews||b.reviews)&&!cfg.includeAudit)throw Error(localize('自动审核统计与汇总设置不一致。','Automated review counts conflict with the summary settings.'));
     const covered=check(s.covered,b.n),base=check(s.base,a.n),matched=check(s.matched,Math.min(covered,base));
-    if((!matched&&(covered||base)))throw Error('匹配数异常');
+    if((!matched&&(covered||base)))throw Error(localize('匹配数异常','The matched group count is invalid.'));
     const within={};
     for(const k of keys){
       const d=s.within[k];
-      if(!Number.isFinite(d)||(!matched&&d!==0)||Math.abs(d)>1e15||d>count(b,k)+0.001||d< -count(a,k)*covered-0.001)throw Error('分组数据异常');
+      if(!Number.isFinite(d)||(!matched&&d!==0)||Math.abs(d)>1e15||d>count(b,k)+0.001||d< -count(a,k)*covered-0.001)throw Error(localize('分组数据异常','The group statistics are invalid.'));
       within[k]=Number(d.toFixed(6));
     }
-    if(Math.abs(within.fresh+within.read+within.output-within.total)>0.01)throw Error('汇总不一致');
+    if(Math.abs(within.fresh+within.read+within.output-within.total)>0.01)throw Error(localize('汇总不一致','The summary totals do not add up.'));
     return {format:'TraceDelta/1',cfg,a,b,covered,base,matched,within};
   }
   function merge(files){
-    if(!files.length)throw Error('请选择汇总文件。');
+    if(!files.length)throw Error(localize('请选择汇总文件。','Choose at least one summary file.'));
     const a=blank(),b=blank(),within=Object.fromEntries(keys.map(k=>[k,0])),seen=new Set(),items=[];
     let cfg,matched=0,covered=0,base=0;
     for(const f of files){
-      if(f?.format==='TraceDelta/1' && f.a && f.a.reviews===undefined)throw Error('旧版团队文件没有独立审核统计。请在 1.1 重新导出。');
-      if(f?.format!=='TraceDelta/1'||!f.cfg)throw Error('需要 TraceDelta 导出的 JSON 汇总文件。');
-      if(f.cfg.provider==='Codex'&&typeof f.cfg.includeAudit!=='boolean')throw Error('请在 1.1 重新导出带自动审核设置的汇总。');
+      if(f?.format==='TraceDelta/1' && f.a && f.a.reviews===undefined)throw Error(localize('旧版团队文件没有独立审核统计。请在 1.1 或更高版本重新导出。','This older team file lacks separate review counts. Export it again with TraceDelta 1.1 or later.'));
+      if(f?.format!=='TraceDelta/1'||!f.cfg||!f.a||!f.b||!f.within)throw Error(localize('需要 TraceDelta 导出的 JSON 汇总文件。','Choose a JSON summary exported by TraceDelta.'));
+      if(f.cfg.provider==='Codex'&&typeof f.cfg.includeAudit!=='boolean')throw Error(localize('请在 1.1 或更高版本重新导出带自动审核设置的汇总。','Export the summary again with TraceDelta 1.1 or later to include the automated review setting.'));
       const s=pack(f.cfg,f);
-      if(cfg?.provider==='Codex'&&s.cfg.provider==='Codex'&&cfg.includeAudit!==s.cfg.includeAudit)throw Error('自动审核设置不同，请统一后重新导出。');
-      if(cfg&&JSON.stringify(cfg)!==JSON.stringify(s.cfg))throw Error('请只合并同一工具、同一对比范围的汇总。示例和真实数据须分开。');
+      if(cfg?.provider==='Codex'&&s.cfg.provider==='Codex'&&cfg.includeAudit!==s.cfg.includeAudit)throw Error(localize('自动审核设置不同，请统一后重新导出。','The automated review settings differ. Use the same setting and export again.'));
+      if(cfg&&JSON.stringify(cfg)!==JSON.stringify(s.cfg))throw Error(localize('请只合并同一工具、同一对比范围的汇总。示例和真实数据须分开。','Use summaries with the same tool and comparison range. Keep demo data separate from real data.'));
       cfg=s.cfg;
       const key=JSON.stringify(s);
       if(seen.has(key))continue;
@@ -147,26 +155,46 @@
   }
   function report(c,s){
     const cfg=scope(c.provider,c,c.demo), [x,y]=labels(cfg);
-    const records=s.items?('团队汇总 · '+s.items.length+' 份，已排除 '+s.skipped+' 份相同汇总'):'个人复盘';
-    const out=['# TraceDelta · '+cfg.provider+' · '+records,
-      cfg.demo?'> 示例 · 全部为虚构日志。':' ',
-      '按'+(cfg.mode==='version'?'版本比较，所选版本的记录跨度可能不同。':'时间比较，UTC，包含起点、不含终点。'),
-      ...(cfg.provider==='Codex'?[cfg.includeAudit?'包含自动审核。':'不含自动审核。']:[]),
-      '- A 基准 '+x,'- B 对照 '+y,'',
-      '| 观测项 | A | B | B − A |','|---|---:|---:|---:|'];
+    const records=s.items?localize(
+      '团队汇总 · '+s.items.length+' 份，已排除 '+s.skipped+' 份相同汇总',
+      'Team summary · '+s.items.length+' unique '+(s.items.length===1?'file':'files')+' · '+s.skipped+' duplicate'+(s.skipped===1?'':'s')+' excluded'
+    ):localize('个人复盘','Personal report');
+    const out=['# TraceDelta · '+cfg.provider+' · '+records,''];
+    if(cfg.demo)out.push(localize('> 示例 · 全部为虚构日志。','> Demo · All logs are synthetic.'),'');
+    out.push(cfg.mode==='version'
+      ?localize('按版本比较，所选版本的记录跨度可能不同。','Version comparison. Each version may cover a different length of time.')
+      :localize('按时间比较，UTC，包含起点、不含终点。','Time comparison in UTC. Each interval includes its start and excludes its end.'));
+    if(cfg.provider==='Codex'){
+      out.push('',cfg.includeAudit?localize('包含自动审核。','Automated reviews included.'):localize('不含自动审核。','Automated reviews excluded.'));
+    }
+    out.push('',localize('- A 基准 ','- A · Baseline ')+x,localize('- B 对照 ','- B · Comparison ')+y,'',
+      localize('| 观测项 | A | B | B − A |','| Metric | A | B | B − A |'),'|---|---:|---:|---:|');
     const row=(n,u,v)=>'| '+[n,u,v,v-u].join(' | ')+' |';
-    out.push(row('记录数',s.a.n,s.b.n),row('其中工作子代理',s.a.agents,s.b.agents),row('其中自动审核',s.a.reviews,s.b.reviews));
+    out.push(row(localize('记录数','Records'),s.a.n,s.b.n),
+      row(localize('其中工作子代理','Working subagent records'),s.a.agents,s.b.agents),
+      row(localize('其中自动审核','Automated review records'),s.a.reviews,s.b.reviews));
     const show=keys.filter(k=>cfg.provider!=='Codex'||k!=='write');
     for(const k of show)out.push(row(names[k],count(s.a,k),count(s.b,k)));
-    out.push('','## 总差值拆解（token）','','| 指标 | 记录数变化 | 同组单次变化 | 组合及未匹配 |','|---|---:|---:|---:|');
+    out.push('',localize('## 总差值拆解（token）','## Breakdown of the change in tokens'),'',
+      localize('| 指标 | 记录数变化 | 同组单次变化 | 组合及未匹配 |',
+        '| Metric | Record volume | Per-call change in matched groups | Mix and unmatched groups |'),'|---|---:|---:|---:|');
     for(const k of show){
       const z=explain(s,k);
-      out.push('| '+[names[k],z.volume,z.unit??'不可比',z.mix].join(' | ')+' |');
+      out.push('| '+[names[k],z.volume,z.unit??localize('不可比','Not comparable'),z.mix].join(' | ')+' |');
     }
-    out.push('','按项目目录、模型、代理角色匹配。'+s.matched+' 组。A 覆盖 '+s.base+'/'+s.a.n+'，B 覆盖 '+s.covered+'/'+s.b.n+'。'+(s.items?'各份文件独立匹配，再合计。':''),
-      '以 A 的全局均值计算记录数变化。用 B 的各组记录数加权同组均值差，剩余归入组合及未匹配。仅作描述，不代表版本因果。','',
-      (cfg.provider==='Codex'?'新增输入 = 输入减缓存读取。Codex 未单列缓存写入，旧版累计差可能涵盖多次调用。':'新增输入 = 普通输入 + 缓存写入。')+'总用量 = 新增输入 + 缓存读取 + 输出。缺失的日志未计入。各类型定价可能不同。','',
-      '以上为所选本地记录，无法据此计算订阅扣减或真实账单。若提交支持工单，请服务方核对相应窗口、重置与额外用量。');
+    const coverage=localize(
+      '按项目目录、模型、代理角色匹配。'+s.matched+' 组。A 覆盖 '+s.base+'/'+s.a.n+'，B 覆盖 '+s.covered+'/'+s.b.n+'。',
+      'Matched groups · '+s.matched+'. Groups are matched by project directory, model and agent role. Coverage · A '+s.base+'/'+s.a.n+', B '+s.covered+'/'+s.b.n+'.'
+    );
+    out.push('',coverage+(s.items?localize('各份文件独立匹配，再合计。',' Matching was done separately in each file before combining the results.'):''),
+      '',localize('以 A 的全局均值计算记录数变化。用 B 的各组记录数加权同组均值差，剩余归入组合及未匹配。仅作描述，不代表版本因果。',
+        'The volume effect uses the overall mean in A. The per-call effect weights each matched group’s change in mean usage by its record count in B. The remainder includes changes in group mix and unmatched records. This comparison cannot establish that a version caused the change.'),'',
+      (cfg.provider==='Codex'
+        ?localize('新增输入 = 输入减缓存读取。Codex 未单列缓存写入，旧版累计差可能涵盖多次调用。','Fresh input = input − cache reads. Codex does not report cache writes separately. A delta in older cumulative logs may span several calls. ')
+        :localize('新增输入 = 普通输入 + 缓存写入。','Fresh input = regular input + cache writes. '))+
+      localize('总用量 = 新增输入 + 缓存读取 + 输出。缺失的日志未计入。各类型定价可能不同。','Total usage = fresh input + cache reads + output. Missing records are excluded. Rates may differ by token type.'),'',
+      localize('以上为所选本地记录，无法据此计算订阅扣减或真实账单。若提交支持工单，请服务方核对相应窗口、重置与额外用量。',
+        'Selected local records cannot determine subscription deductions or actual charges. If you contact support, ask the provider to check usage windows, resets and extra usage.'));
     return out.join('\n');
   }
   globalThis.TD={HOUR,DAY,names,keys,count,ratio,pct,hit,defaults,iso,compare,explain,bins,scope,labels,pack,merge,report};

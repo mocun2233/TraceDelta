@@ -10,39 +10,44 @@
 <body>
 <header><div class="wrap head">
   <div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#103c37"/><path d="M7 27 18 8l6 10M14 27h16l-4-6" fill="none" stroke="#adf6d1" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 21 4-6 4 6Z" fill="white"/></svg>TraceDelta</div>
-  <div class="nav"><button id="personal" class="active">用量复盘</button><button id="team">团队汇总</button></div>
+  <div class="nav"><button id="personal" class="active" data-zh="用量复盘" data-en="Usage review">用量复盘</button><button id="team"><span data-zh="团队汇总" data-en="Team summary">团队汇总</span></button></div>
   <div class="spacer"></div>
-  <button id="help" class="link"><i data-icon="help"></i>使用说明</button>
-  <span class="privacy"><i data-icon="lock"></i>仅在本机处理</span>
+  <button aria-label="使用说明" data-aria-zh="使用说明" data-aria-en="How to use" id="help" class="link"><i data-icon="help"></i><span data-zh="使用说明" data-en="How to use">使用说明</span></button>
+  <span class="privacy"><i data-icon="lock"></i><span data-zh="仅在本机处理" data-en="Processed locally">仅在本机处理</span></span>
+  <select id="language" aria-label="语言" data-aria-zh="语言" data-aria-en="Language">
+    <option value="auto">自动 · 中文</option>
+    <option value="zh" lang="zh-CN">简体中文</option>
+    <option value="en" lang="en">English</option>
+  </select>
 </div></header>
 <main class="wrap">
   <div class="titleline">
     <div><div class="row"><h1 id="title">用量复盘</h1><span id="tag" class="tag">示例数据</span></div><div id="status" class="muted"></div></div>
     <div class="row actions">
-      <button id="clear" class="link" hidden>清空</button><button id="example" class="btn" hidden>查看示例</button>
-      <button id="monthly" class="btn" hidden><i data-icon="avg"></i>30 天图报</button><button id="report" class="btn"><i data-icon="export"></i>导出报告</button>
+      <button id="clear" class="link" hidden><span data-zh="清空" data-en="Clear">清空</span></button><button id="example" class="btn" hidden><span data-zh="查看示例" data-en="Load demo">查看示例</span></button>
+      <button id="monthly" class="btn" hidden><i data-icon="avg"></i><span data-zh="30 天图报" data-en="30-day report">30 天图报</span></button><button id="report" class="btn"><i data-icon="export"></i><span data-zh="导出报告" data-en="Export report">导出报告</span></button>
       <button id="import" class="btn primary"><i data-icon="upload"></i><span id="importLabel">导入日志</span></button>
     </div>
   </div>
   <div id="message" role="alert" hidden></div>
   <section id="controls" class="panel">
-    <div id="providers" class="switch"></div><label id="includeLabel" hidden><input type="checkbox" id="includeAudit">含自动审核</label>
-    <select id="mode" aria-label="对比方式"><option value="version">按版本</option><option value="time">按时间</option></select>
-    <div id="versions" class="row"><label><b class="dot a"></b>基准 A<select id="va" aria-label="基准版本 A"></select></label><i data-icon="arrow"></i><label><b class="dot b"></b>对照 B<select id="vb" aria-label="对照版本 B"></select></label></div>
-    <div id="times" class="row" hidden><label>分界 UTC<input id="pivot" type="datetime-local"></label><label>前后各<select id="hours"></select></label></div>
+    <div id="providers" class="switch"></div><label id="includeLabel" hidden><input type="checkbox" id="includeAudit"><span data-zh="含自动审核" data-en="Include automated reviews">含自动审核</span></label>
+    <select id="mode" aria-label="对比方式" data-aria-zh="对比方式" data-aria-en="Comparison mode"><option value="version" data-zh="按版本" data-en="By version">按版本</option><option value="time" data-zh="按时间" data-en="By time">按时间</option></select>
+    <div id="versions" class="row"><label><b class="dot a"></b><span data-zh="基准 A" data-en="Baseline A">基准 A</span><select id="va" aria-label="基准版本 A" data-aria-zh="基准版本 A" data-aria-en="Baseline version A"></select></label><i data-icon="arrow"></i><label><b class="dot b"></b><span data-zh="对照 B" data-en="Comparison B">对照 B</span><select id="vb" aria-label="对照版本 B" data-aria-zh="对照版本 B" data-aria-en="Comparison version B"></select></label></div>
+    <div id="times" class="row" hidden><label><span data-zh="分界 UTC" data-en="Split at UTC">分界 UTC</span><input id="pivot" type="datetime-local"></label><label><span data-zh="前后各" data-en="Each side">前后各</span><select id="hours"></select></label></div>
   </section>
   <div id="content"></div>
   <details id="quality"><summary id="qualityLabel">解析详情</summary><div id="qualityText"></div></details>
-  <footer><span>TraceDelta &nbsp; / &nbsp; 1.1</span><span>本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。</span></footer>
+  <footer><span>TraceDelta &nbsp; / &nbsp; 1.2</span><span><span data-zh="本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。" data-en="Local token counts cannot establish subscription usage or actual charges. All comparison times are UTC.">本地 token 统计无法还原订阅扣减或实际费用。所有时间均为 UTC。</span></span></footer>
 </main>
 <input id="files" hidden type="file" multiple accept=".jsonl,.ndjson,.zst,.zstd,.gz,.gzip">
 <input id="folder" hidden type="file" multiple webkitdirectory>
 <input id="summaries" hidden type="file" multiple accept=".json">
 <dialog id="modal" aria-labelledby="dialogTitle">
-  <div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="close" id="close" aria-label="关闭">×</button></div>
+  <div class="row"><h2 id="dialogTitle"></h2><div class="spacer"></div><button class="close" id="close" aria-label="关闭" data-aria-zh="关闭" data-aria-en="Close">×</button></div>
   <div id="dialogBody"></div>
 </dialog>
-<noscript>请允许本地 JavaScript 运行，以解析你选择的日志。</noscript>
+<noscript>请允许本地 JavaScript 运行，以解析你选择的日志。 Enable JavaScript to analyze files locally.</noscript>
 <script>/*JS*/</script>
 </body>
 </html>

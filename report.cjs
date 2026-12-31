@@ -27,10 +27,12 @@ function inventory(dirs,end,native=true){
   }
   return out;
 }
-async function scan({dirs=[],end=Date.now(),js=false,progress}={}){
+const message=(lang,zh,en)=>lang==='en'?en:lang==='zh'?zh:zh+' / '+en;
+async function scan({dirs=[],end=Date.now(),js=false,progress,lang='auto'}={}){
+  const t=(zh,en)=>message(lang,zh,en);
   const home=process.env.CODEX_HOME||path.join(os.homedir(),'.codex');
   const list=inventory(dirs.length?dirs:['sessions','archived_sessions'].map(d=>path.join(home,d)),end,!dirs.length);
-  if(!list.length)throw Error('未找到可读的会话日志');
+  if(!list.length)throw Error(t('未找到可读的会话日志','No readable session logs found.'));
   const parser=TDParser.create({detail:true}),io={files:0,compressed:0,bytes:0,expanded:0,biggest:0,archived:0,oversizedIgnored:0,maxLineBytes:0};
   let examples=0;
   for(const f of list){
@@ -50,38 +52,62 @@ async function scan({dirs=[],end=Date.now(),js=false,progress}={}){
       io.maxLineBytes=Math.max(io.maxLineBytes,stat.maxLineBytes);
       examples+=Number(stat.example);
     }catch{
-      throw Error('第 '+(io.files+1)+' 个文件读取或解压失败（'+f.encoding+'），未写入部分报告。');
+      throw Error(t('第 '+(io.files+1)+' 个文件读取或解压失败（'+f.encoding+'），未写入部分报告。',
+        'Cannot read or decompress file '+(io.files+1)+' ('+f.encoding+'). No partial report was saved.'));
     }finally{raw.destroy()}
     io.files++;io.compressed+=Number(f.encoding!=='plain');io.bytes+=f.size;io.biggest=Math.max(io.biggest,f.size);io.archived+=Number(f.arch);
     progress?.(io.files,list.length);
   }
-  if(examples&&examples!==list.length)throw Error('请勿混合示例和其他文件');
+  if(examples&&examples!==list.length)throw Error(t('请勿混合示例和其他文件','Keep demo files separate from other logs.'));
   return {parsed:parser.finish(),io,demo:examples>0};
 }
-function render(data){
+function render(data,lang='auto'){
   const read=name=>fs.readFileSync(path.join(__dirname,'src',name),'utf8');
-  return TDTemplate(read('report.html'),read('report.css'),read('report.js'),data);
+  return TDTemplate(read('report.html'),read('report.css'),read('report.js'),data,lang);
 }
 require('./src/template.js');
+let lang='auto';
+const t=(zh,en)=>message(lang,zh,en);
 async function main(){
   const args=process.argv.slice(2);
-  if(args.includes('--help')){console.log('node report.cjs [--input DIR_OR_FILE ...] [--end ISO_WITH_TIMEZONE] [--out NEW.html] [--js-zstd]');return}
+  if(args.includes('--help')){
+    console.log('node report.cjs [--input DIR_OR_FILE ...] [--end ISO_WITH_TIMEZONE] [--out NEW.html] [--lang auto|zh|en] [--js-zstd]');
+    console.log('生成本机 Codex 30 天图报。--lang auto 默认跟随打开报告的浏览器语言，也可选 zh 中文或 en 英文。');
+    console.log('Create a local 30-day Codex report. The default --lang auto follows the browser opening the report. Choose zh for Chinese or en for English.');
+    return;
+  }
+  const invalidLanguage='--lang 仅支持 auto、zh 或 en。 / --lang must be auto, zh or en.';
   let end=Date.now(),out='',js=false;const dirs=[];
   for(let j=0;j<args.length;j++){
     if(args[j]==='--input'&&args[j+1])dirs.push(args[++j]);
     else if(args[j]==='--end'&&args[j+1]){const v=args[++j];end=/T.+(?:Z|[+-]\d\d:\d\d)$/.test(v)?Date.parse(v):NaN}
     else if(args[j]==='--out'&&args[j+1])out=args[++j];
+    else if(args[j]==='--lang'){
+      const value=args[++j];
+      if(!['en','zh','auto'].includes(value))throw Error(invalidLanguage);
+      lang=value;
+    }
     else if(args[j]==='--js-zstd')js=true;
-    else throw Error('参数不正确，运行 node report.cjs --help');
+    else throw Error(t('参数不正确，运行 node report.cjs --help','Invalid arguments. Run node report.cjs --help.'));
   }
-  if(!Number.isFinite(end))throw Error('截止时间须包含时区');
+  if(!Number.isFinite(end))throw Error(t('截止时间须包含时区','The end time must include a time zone.'));
   if(!out)out='TraceDelta-local-'+new Date(end).toISOString().slice(0,19).replace(/:/g,'-')+'.html';
-  if(!/\.html$/i.test(out)||fs.existsSync(out))throw Error('请选择尚不存在的 .html 输出文件。');
-  const {parsed,io,demo}=await scan({dirs,end,js,progress:(i,n)=>{if(i%100===0||i===n)console.error('Reading '+i+'/'+n)}});
+  if(!/\.html$/i.test(out)||fs.existsSync(out))throw Error(t('请选择尚不存在的 .html 输出文件。','Choose a new .html output file.'));
+  const {parsed,io,demo}=await scan({dirs,end,js,lang,progress:(i,n)=>{
+    if(i%100===0||i===n)console.error(t('读取','Reading')+' '+i+'/'+n);
+  }});
   const data=TDInsights.report(parsed,end,io,demo);
-  fs.writeFileSync(out,render(data),{flag:'wx',mode:0o600});
-  console.log('已生成本地报告。工作调用 '+data.work.n+' 次，自动审核 '+data.roles[2].n+' 次。');
+  fs.writeFileSync(out,render(data,lang),{flag:'wx',mode:0o600});
+  console.log(t('已生成本地报告。工作调用 '+data.work.n+' 次，自动审核 '+data.roles[2].n+' 次。',
+    'Local report saved. '+data.work.n+' work calls and '+data.roles[2].n+' automated reviews.'));
 }
 module.exports={scan,render,inventory};
-if(require.main===module)main().catch(e=>{console.error(e.code?'文件操作失败（'+e.code+'）':e.message);process.exitCode=1});
-
+if(require.main===module)main().catch(e=>{
+  const errors={
+    '窗口内没有可分析的 Codex 工作记录，请调整截止时间或文件范围。':'No Codex work records in this window. Check the end time or select other files.',
+    '合计超出安全数值范围':'Totals exceed the safe integer range.'
+  };
+  if(e.code)console.error(t('文件操作失败（'+e.code+'）','File operation failed ('+e.code+').'));
+  else console.error(Object.hasOwn(errors,e.message)?t(e.message,errors[e.message]):e.message);
+  process.exitCode=1;
+});

@@ -1,30 +1,48 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="/*LANG*/" data-lang="/*INITIAL*/">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'; object-src 'none'">
-<title>TraceDelta · Codex 30 天复盘</title>
+<title>/*TITLE*/</title>
 <style>/*THEME*/</style>
 </head>
 <body>
-<header><div class="wrap top"><div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#98f2ca"/><path d="M7 27 18 8l6 10M14 27h16l-4-6" fill="none" stroke="#113931" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 21 4-6 4 6Z" fill="#113931"/></svg>TraceDelta</div><span class="label">LOCAL REPORT &nbsp; / &nbsp; 1.1</span><button id="print">打印报告 ↗</button></div></header>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#98f2ca"/><path d="M7 27 18 8l6 10M14 27h16l-4-6" fill="none" stroke="#113931" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m15 21 4-6 4 6Z" fill="#113931"/></svg>TraceDelta</div>
+  <span class="label" data-zh="本地图报　/　1.2" data-en="LOCAL REPORT　/　1.2"></span>
+  <select id="reportLang" aria-label="语言 / Language">
+    <option value="auto" data-zh="跟随浏览器" data-en="Browser default"></option>
+    <option value="zh" lang="zh-CN">简体中文</option>
+    <option value="en" lang="en">English</option>
+  </select>
+  <button id="print" data-zh="打印 ↗" data-en="Print ↗"></button>
+</div></header>
 <main class="wrap">
-<div class="intro"><div><div class="flex"><h1>Codex 用量复盘</h1><b id="badge"></b></div><p id="period"></p></div>
-<div class="right"><strong id="count"></strong><br>按北京时间统计 · 自动审核单列</div></div>
+<div class="intro"><div><div class="flex"><h1 data-zh="Codex 用量复盘" data-en="Codex usage"></h1><b id="badge"></b></div><p id="period"></p></div>
+<div class="right"><strong id="count"></strong><br><span data-zh="按北京时间统计 · 自动审核单列" data-en="UTC+8 · Automated reviews shown separately"></span></div></div>
 <section class="summary" id="summary"></section>
 <section class="panel trend">
- <div class="head"><div><h2>每日用量</h2><p>选择柱形查看当天明细，点击指标切换统计口径。</p></div><nav id="metrics" aria-label="趋势指标"></nav></div>
- <div class="chartrow"><div class="left"><div class="legend"><span>主会话</span><span>工作子代理</span><label><input type="checkbox" id="reviews">叠加自动审核</label></div><div id="chart"></div></div>
- <aside id="focus" aria-live="polite"></aside></div>
+ <div class="head"><div><h2 data-zh="每日用量" data-en="Daily usage"></h2><p data-zh="选择柱形查看当天明细，点击指标切换统计口径。" data-en="Select a bar to explore that day, or switch metrics."></p></div><nav id="metrics"></nav></div>
+ <div class="chartrow"><div class="left">
+   <div class="legend"><span data-zh="主会话" data-en="Main threads"></span><span data-zh="工作子代理" data-en="Subagents"></span><label><input type="checkbox" id="reviews"><span data-zh="叠加自动审核" data-en="Include automated reviews"></span></label></div>
+   <div id="chart"></div>
+ </div><aside id="focus" aria-live="polite"></aside></div>
 </section>
-<div class="pair"><section class="panel"><h2>工作分布</h2><p>工作量只计主会话与工作子代理，按本地调用记录统计。</p><div id="roles"></div></section>
-<section class="panel"><h2>优先检查</h2><div id="ideas"></div></section></div>
-<section class="panel"><div class="head"><div><h2>高调用任务</h2><p id="coverage"></p></div><span class="small">按根任务合并 · 最多 10 条</span></div><div id="tasks"></div>
-<p class="hint">任务编号只在本报告中有效。各任务可能重叠，额度快照反映同期账号变化，不能全部归到单个任务。推理强度取出现最多的一档。</p></section>
-<div class="pair"><section class="panel"><h2>额度表记录</h2><p>按日志里的重置时间分组。可切换窗口查看实际观测值。</p><nav id="windows"></nav><div id="meter"></div></section>
-<section class="panel"><h2>推理强度与使用节奏</h2><p>运行复杂任务时，高强度与高调用数可能同时出现。</p><div id="effort"></div></section></div>
-<section class="panel"><h2>文件覆盖与口径</h2><div id="audit"></div></section>
-<footer>TraceDelta 1.1 &nbsp; · &nbsp; 本地离线报告 &nbsp; · &nbsp; 不含会话正文、项目路径、账号或原始 ID。汇总时间与用量仍属私人数据。</footer>
+<div class="pair"><section class="panel">
+  <h2 data-zh="工作分布" data-en="Work by role"></h2>
+  <p data-zh="工作量只计主会话与工作子代理，按本地调用记录统计。" data-en="Work includes logged calls from main threads and working subagents."></p><div id="roles"></div>
+</section><section class="panel"><h2 data-zh="优先检查" data-en="What to check first"></h2><div id="ideas"></div></section></div>
+<section class="panel"><div class="head"><div><h2 data-zh="高调用任务" data-en="Tasks with the most calls"></h2><p id="coverage"></p></div><span class="small" data-zh="按根任务合并 · 最多 10 条" data-en="Grouped by root task · Top 10"></span></div><div id="tasks"></div>
+<p class="hint" data-zh="任务编号只在本报告中有效。各任务可能重叠，额度快照反映同期账号变化，不能全部归到单个任务。推理强度取出现最多的一档。" data-en="Task IDs apply only to this report. Tasks may overlap, so account-wide changes in quota cannot be attributed to a single task. Effort shows the most frequent setting."></p></section>
+<div class="pair"><section class="panel">
+  <h2 data-zh="额度表记录" data-en="Quota snapshots"></h2>
+  <p data-zh="按日志里的重置时间分组。可切换窗口查看实际观测值。" data-en="Switch windows to see observations grouped by the logged reset time."></p><nav id="windows"></nav><div id="meter"></div>
+</section><section class="panel">
+  <h2 data-zh="推理强度与使用节奏" data-en="Reasoning effort and activity"></h2>
+  <p data-zh="运行复杂任务时，高强度与高调用数可能同时出现。" data-en="Complex tasks can involve both higher effort and more calls."></p><div id="effort"></div>
+</section></div>
+<section class="panel"><h2 data-zh="文件覆盖与口径" data-en="Coverage and methodology"></h2><div id="audit"></div></section>
+<footer data-zh="TraceDelta 1.2　·　本地离线报告　·　不含会话正文、项目路径、账号或原始 ID。汇总时间与用量仍属私人数据。" data-en="TraceDelta 1.2 · Offline report · No conversation text, project paths, account details or original IDs. Timestamps and usage totals may still be sensitive."></footer>
 </main>
 <script id="payload" type="application/json">/*PAYLOAD*/</script>
 <script>/*RENDER*/</script>
